@@ -298,7 +298,7 @@ function apply(){
    if(paraMode==='ex'&&c.para)return false;
    for(const col of HCOLS.concat(['ALL'])){const n=bhCnt[col]; if(n>0&&(!c.bh||(c.bh[col]||0)<n))return false;}
    if(bhSel.size){for(const col of bhSel){if(!hasBh(c,col))return false;}}
-   if(bhNone&&c.bh&&Object.values(c.bh).some(v=>v>0))return false;
+   if(bhNone){if(c.card_kind==='エネルギー')return false; if(c.bh&&Object.values(c.bh).some(v=>v>0))return false;}
    return true;});
  const cp=c=>{const x=cheapest(c.card_number); return x?x.price:1e12;};
  const hp=c=>cheapest(c.card_number)?0:1; // no-price cards always sort last, both directions
@@ -551,7 +551,7 @@ function statsHtml(c){
  return bits.length?'<div class="sec">カード情報</div><div class="dstat" style="font-size:13px;color:var(--sub)">'+bits.join(' ／ ')+'</div>':'';
 }
 function linkifyText(t){
- const re=/(ブレードハートを持たない『[^』]+』の(?:メンバーカード|メンバー|カード)(?!の?場合)|ブレードハートを持たないメンバー(?:カード)?(?!の?場合)|ブレードハートを持たないカード(?!の?場合)|能力を持たない『[^』]+』のカード|能力を持たないメンバー(?:カード)?|カード名に「[^」]+」を含む(?:ライブカード|エネルギーカード|メンバー)?|カード名が「[^」]+」の(?:ライブカード|エネルギーカード|メンバー|カード)?|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?『[^』]+』(?:の(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?(?:ライブカード|エネルギーカード|メンバー|カード))?|「[^」]+」)/g; let out='', last=0, m;
+ const re=/(ブレードハートを持たない『[^』]+』の(?:メンバーカード(?!の?場合)|メンバー(?!カード)|カード(?!の?場合))|ブレードハートを持たない(?:メンバーカード(?!の?場合)|メンバー(?!カード))|ブレードハートを持たないカード(?!の?場合)|能力を持たない『[^』]+』のカード|能力を持たないメンバー(?:カード)?|カード名に「[^」]+」を含む(?:ライブカード|エネルギーカード|メンバー)?|カード名が「[^」]+」の(?:ライブカード|エネルギーカード|メンバー|カード)?|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?『[^』]+』(?:の(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?(?:ライブカード|エネルギーカード|メンバー|カード))?|「[^」]+」)/g; let out='', last=0, m;
  while((m=re.exec(t))){
    out+=esc(t.slice(last,m.index));
    const seg=m[1], inner=seg.slice(1,-1);
