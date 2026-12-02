@@ -541,17 +541,18 @@ const HEART_EMOJI={'1':'🩷','2':'❤️','3':'💛','4':'💚','5':'💙','6':
 function heartFmt(s){return s.replace(/\[heart0([1-7])\]/g,(m,n)=>HEART_EMOJI[n]||m).replace(/\[heart0\]/g,'🤍');}
 function statsHtml(c){
  const ord=k=>{const i=HCOLS.indexOf(k); return i<0?9:i;};
- const hstr=h=>Object.entries(h||{}).filter(([,v])=>v>0).sort((a,b)=>ord(a[0])-ord(b[0])).map(([k,v])=>(COL_EMOJI[k]||k).repeat(v)).join(' ');
+ const rep=(e,v)=>v>6?e+'×'+v:e.repeat(v);
+ const hstr=h=>Object.entries(h||{}).filter(([,v])=>v>0).sort((a,b)=>ord(a[0])-ord(b[0])).map(([k,v])=>rep(COL_EMOJI[k]||k,v)).join(' ');
  const bits=[];
  if(c.card_kind==='メンバー'){
    if(c.cost!=null)bits.push('コスト '+c.cost);
    if(c.hearts&&hstr(c.hearts))bits.push('所持ハート '+hstr(c.hearts));
-   if(c.blade!=null)bits.push(c.blade>0?'ブレード '+'⚔️'.repeat(c.blade):'ブレード 0');
+   if(c.blade!=null)bits.push(c.blade>0?'ブレード '+rep('⚔️',c.blade):'ブレード 0');
  }else if(c.card_kind==='ライブ'){
    if(c.score!=null)bits.push('スコア '+c.score);
-   if(c.req&&hstr(c.req))bits.push('必要ハート '+hstr(c.req)+(c.reqAny?' '+'🤍'.repeat(c.reqAny):''));
+   if(c.req&&hstr(c.req))bits.push('必要ハート '+hstr(c.req)+(c.reqAny?' '+rep('🤍',c.reqAny):''));
  }
- if(c.bh){const s=Object.entries(c.bh).filter(([,v])=>v>0).sort((a,b)=>ord(a[0])-ord(b[0])).map(([k,v])=>k==='draw'?'ドロー':k==='score'?'スコア+'+v:k==='ALL'?'💖'.repeat(v):(COL_EMOJI[k]||k).repeat(v)).join(' '); if(s)bits.push('ブレードハート '+s);}
+ if(c.bh){const s=Object.entries(c.bh).filter(([,v])=>v>0).sort((a,b)=>ord(a[0])-ord(b[0])).map(([k,v])=>k==='draw'?'ドロー':k==='score'?'スコア+'+v:k==='ALL'?rep('💖',v):rep(COL_EMOJI[k]||k,v)).join(' '); if(s)bits.push('ブレードハート '+s);}
  return bits.length?'<div class="sec">カード情報</div><div class="dstat" style="font-size:13px;color:var(--sub)">'+bits.join(' ／ ')+'</div>':'';
 }
 function linkifyText(t){
