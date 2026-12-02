@@ -207,8 +207,9 @@ function hrowHtml(col,nums,lab,scope){return '<div class="hrow"><span class="fla
 fhearts.innerHTML=HCOLS.map(col=>hrowHtml(col,[1,2,3,4,5],COL_EMOJI[col]+col,'h')).join('')+hrowHtml('フリー',[1,2,3,4,5],'🤍フリー','h');
 const bhCnt={}; HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0);
 const bhSel=new Set();
+let bhNone=false;
 const fbh=document.getElementById('fbh');
-fbh.innerHTML=HCOLS.concat(['ALL']).map(col=>'<button type="button" class="chip" data-scope="b" data-col="'+col+'" data-n="1">'+(col==='ALL'?'💖ALL':COL_EMOJI[col]+col)+'</button>').join('')+'<button type="button" class="chip" data-scope="bf" data-col="draw">ドロー</button><button type="button" class="chip" data-scope="bf" data-col="score">スコア</button>';
+fbh.innerHTML='<button type="button" class="chip" data-scope="bn" data-col="none">なし</button>'+HCOLS.concat(['ALL']).map(col=>'<button type="button" class="chip" data-scope="b" data-col="'+col+'" data-n="1">'+(col==='ALL'?'💖ALL':COL_EMOJI[col]+col)+'</button>').join('')+'<button type="button" class="chip" data-scope="bf" data-col="draw">ドロー</button><button type="button" class="chip" data-scope="bf" data-col="score">スコア</button>';
 let paraMode='all';
 const fpara=document.getElementById('fpara');
 fpara.innerHTML=[['all','すべて'],['only','パラレルのみ'],['ex','パラレルを除く']].map(([v,l])=>'<button type="button" class="chip'+(v==='all'?' on':'')+'" data-v="'+v+'">'+l+'</button>').join('');
@@ -224,13 +225,14 @@ const PSTEPS=[100,300,500,1000,2000,3000,5000,10000,20000,30000,50000,100000];
 fillRange('fpricemin',PSTEPS); fillRange('fpricemax',PSTEPS);
 function paintSel(){
  fhearts.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',heartSel[b.getAttribute('data-col')]===Number(b.getAttribute('data-n'))));
- fbh.querySelectorAll('.chip').forEach(b=>{const sc=b.getAttribute('data-scope'),col=b.getAttribute('data-col'); b.classList.toggle('on',sc==='bf'?bhSel.has(col):bhCnt[col]===Number(b.getAttribute('data-n')));});
+ fbh.querySelectorAll('.chip').forEach(b=>{const sc=b.getAttribute('data-scope'),col=b.getAttribute('data-col'); b.classList.toggle('on',sc==='bn'?bhNone:sc==='bf'?bhSel.has(col):bhCnt[col]===Number(b.getAttribute('data-n')));});
 }
 document.getElementById('fadv').addEventListener('click',e=>{
  const b=e.target.closest('.chip'); if(!b) return; const sc=b.getAttribute('data-scope'); if(!sc) return; const col=b.getAttribute('data-col');
  if(sc==='h'){const n=Number(b.getAttribute('data-n')); heartSel[col]=heartSel[col]===n?0:n;}
- else if(sc==='b'){const n=Number(b.getAttribute('data-n')); bhCnt[col]=bhCnt[col]===n?0:n;}
- else if(sc==='bf'){if(bhSel.has(col))bhSel.delete(col); else bhSel.add(col);}
+ else if(sc==='bn'){bhNone=!bhNone; if(bhNone){HCOLS.concat(['ALL']).forEach(c2=>bhCnt[c2]=0); bhSel.clear();}}
+ else if(sc==='b'){bhNone=false; const n=Number(b.getAttribute('data-n')); bhCnt[col]=bhCnt[col]===n?0:n;}
+ else if(sc==='bf'){bhNone=false; if(bhSel.has(col))bhSel.delete(col); else bhSel.add(col);}
  paintSel(); apply();
 });
 document.querySelectorAll('.acc-h').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
@@ -297,6 +299,7 @@ function apply(){
    if(paraMode==='ex'&&c.para)return false;
    for(const col of HCOLS.concat(['ALL'])){const n=bhCnt[col]; if(n>0&&(!c.bh||(c.bh[col]||0)<n))return false;}
    if(bhSel.size){for(const col of bhSel){if(!hasBh(c,col))return false;}}
+   if(bhNone&&c.bh&&Object.values(c.bh).some(v=>v>0))return false;
    return true;});
  const cp=c=>{const x=cheapest(c.card_number); return x?x.price:1e12;};
  const hp=c=>cheapest(c.card_number)?0:1; // no-price cards always sort last, both directions
@@ -549,7 +552,7 @@ function statsHtml(c){
  return bits.length?'<div class="sec">カード情報</div><div class="dstat" style="font-size:13px;color:var(--sub)">'+bits.join(' ／ ')+'</div>':'';
 }
 function linkifyText(t){
- const re=/(能力を持たない『[^』]+』のカード|能力を持たないメンバー(?:カード)?|カード名に「[^」]+」を含む(?:ライブカード|エネルギーカード|メンバー)?|カード名が「[^」]+」の(?:ライブカード|エネルギーカード|メンバー|カード)?|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?『[^』]+』(?:の(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?(?:ライブカード|エネルギーカード|メンバー|カード))?|「[^」]+」)/g; let out='', last=0, m;
+ const re=/(ブレードハートを持たない『[^』]+』の(?:メンバーカード|メンバー|カード)(?!の?場合)|ブレードハートを持たないメンバー(?:カード)?(?!の?場合)|ブレードハートを持たないカード(?!の?場合)|能力を持たない『[^』]+』のカード|能力を持たないメンバー(?:カード)?|カード名に「[^」]+」を含む(?:ライブカード|エネルギーカード|メンバー)?|カード名が「[^」]+」の(?:ライブカード|エネルギーカード|メンバー|カード)?|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?『[^』]+』(?:の(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?(?:ライブカード|エネルギーカード|メンバー|カード))?|「[^」]+」)/g; let out='', last=0, m;
  while((m=re.exec(t))){
    out+=esc(t.slice(last,m.index));
    const seg=m[1], inner=seg.slice(1,-1);
@@ -557,6 +560,13 @@ function linkifyText(t){
      const nm=seg.match(/カード名に「([^」]+)」を含む(ライブカード|エネルギーカード|メンバー)?/)||seg.match(/カード名が「([^」]+)」の(ライブカード|エネルギーカード|メンバー|カード)?/);
      const kind=nm[2]&&nm[2]!=='カード'?nm[2].replace(/カード$/,''):null;
      out+='<a class="reflink" data-nterm="'+esc(nm[1])+'"'+(kind?' data-nkind="'+kind+'"':'')+'>'+esc(seg)+'</a>';
+   }
+   else if(seg.startsWith('ブレードハートを持たない')){
+     const cond={bhnone:1};
+     const bm=seg.match(/『([^』]+)』/);
+     if(bm){const term=canonFW(bm[1]); if(GROUPSET.has(term))cond.g=term; else if(UNITSET.has(term))cond.u=term;}
+     if(seg.includes('メンバー'))cond.kind='メンバー';
+     out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify(cond))+'">'+esc(seg)+'</a>';
    }
    else if(seg.startsWith('能力を持たない')){
      if(seg.includes('『')){
@@ -588,7 +598,7 @@ function resetFilters(){
  ['fgroup','funit'].forEach(id=>document.getElementById(id).value='');
  ['fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax','fblademin','fblademax'].forEach(id=>document.getElementById(id).value='');
  HCOLS.concat(['フリー']).forEach(col=>heartSel[col]=0);
- HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0); bhSel.clear(); paintSel();
+ HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0); bhSel.clear(); bhNone=false; paintSel();
  paraMode='all'; paintPara();
 }
 function resetForJump(){
@@ -597,7 +607,7 @@ function resetForJump(){
  ['fgroup','funit'].forEach(id=>document.getElementById(id).value='');
  ['fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax','fblademin','fblademax'].forEach(id=>document.getElementById(id).value='');
  HCOLS.concat(['フリー']).forEach(col=>heartSel[col]=0);
- HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0); bhSel.clear(); paintSel();
+ HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0); bhSel.clear(); bhNone=false; paintSel();
  paraMode='all'; paintPara();
  document.getElementById('fvanilla').checked=false;
  document.getElementById('fscope').value='text'; try{localStorage.setItem('loveca_scope','text');}catch(e){}
@@ -628,6 +638,7 @@ function jumpCond(cond){
  if(cond.cmax!=null)document.getElementById('fcostmax').value=cond.cmax;
  if(cond.cmin!=null)document.getElementById('fcostmin').value=cond.cmin;
  if(cond.vanilla)document.getElementById('fvanilla').checked=true;
+ if(cond.bhnone){bhNone=true; paintSel();}
  document.getElementById('fadv').style.display='flex'; document.getElementById('fadvbtn').textContent='詳細絞り込み ▲';
  apply(); window.scrollTo(0,0);
 }
