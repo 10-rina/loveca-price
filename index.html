@@ -152,6 +152,7 @@ svg.graph{width:100%;height:120px;background:var(--card);border:1px solid var(--
 <span class="rng">ハート数 <input type="number" id="fheartmin" min="0" placeholder="下限">〜<input type="number" id="fheartmax" min="0" placeholder="上限"></span>
 <span class="rng">価格 <input type="number" id="fpricemin" min="0" placeholder="下限">〜<input type="number" id="fpricemax" min="0" placeholder="上限">円</span>
 <span class="chips" id="fcolors"></span>
+<label class="chk"><input type="checkbox" id="fvanilla"> バニラ（テキストなし）</label>
 <button type="button" id="fclear" class="advbtn">条件クリア</button>
 </div>
 </header>
@@ -190,6 +191,7 @@ document.getElementById('fclear').onclick=()=>{resetFilters(); apply();};
 function num(id){const v=document.getElementById(id).value; return v===''?null:Number(v);}
 function heartTotal(c){let s=0; if(c.hearts)for(const k in c.hearts)s+=c.hearts[k]; if(c.req)for(const k in c.req)s+=c.req[k]; if(c.reqAny)s+=c.reqAny; return (c.hearts||c.req)?s:null;}
 function hasColor(c,col){return (c.hearts&&c.hearts[col]>0)||(c.req&&c.req[col]>0);}
+function isVanilla(c){const t=(c.text||'').trim(); return c.card_kind!=='エネルギー'&&(t===''||t==='-');}
 let FAVS=new Set(); try{FAVS=new Set(JSON.parse(localStorage.getItem('loveca_favs')||'[]'));}catch(e){}
 let FAVQTY={}; try{FAVQTY=JSON.parse(localStorage.getItem('loveca_favqty')||'{}');}catch(e){}
 function favJump(cn){const c=byNo[cn]; return (c&&c.card_kind==='エネルギー')?12:4;}
@@ -217,6 +219,7 @@ function apply(){
  const so=document.getElementById('fsort').value, st=document.getElementById('fstock').checked, pr=document.getElementById('fpriced').checked;
  const fv=document.getElementById('ffav').checked;
  const gv=document.getElementById('fgroup').value, uv=funit.value;
+ const vn=document.getElementById('fvanilla').checked;
  const cmin=num('fcostmin'),cmax=num('fcostmax'),smin=num('fscoremin'),smax=num('fscoremax'),hmin=num('fheartmin'),hmax=num('fheartmax'),pmin=num('fpricemin'),pmax=num('fpricemax');
  filtered=CARDS.filter(c=>{
    if(e&&c.expansion_name!==e)return false;
@@ -228,6 +231,7 @@ function apply(){
    if(q&&!(c.card_name.toLowerCase().includes(q)||c.card_number.toLowerCase().includes(q)||(document.getElementById('fscope').value==='text'&&(c.text||'').toLowerCase().includes(q))))return false;
    if(gv){if(!c.g)return false; const gs=c.g.split('/'); if(gv==='__other'){if(gs.some(x=>["μ's",'Aqours','虹ヶ咲','Liella!','蓮ノ空'].includes(x)))return false;} else if(!gs.includes(gv))return false;}
    if(uv&&c.u!==uv)return false;
+   if(vn&&!isVanilla(c))return false;
    if(cmin!=null||cmax!=null){if(c.cost==null)return false; if(cmin!=null&&c.cost<cmin)return false; if(cmax!=null&&c.cost>cmax)return false;}
    if(smin!=null||smax!=null){if(c.score==null)return false; if(smin!=null&&c.score<smin)return false; if(smax!=null&&c.score>smax)return false;}
    if(hmin!=null||hmax!=null){const ht=heartTotal(c); if(ht==null)return false; if(hmin!=null&&ht<hmin)return false; if(hmax!=null&&ht>hmax)return false;}
@@ -280,7 +284,7 @@ function renderMore(){
  document.getElementById('more').style.display=shown<filtered.length?'block':'none';
 }
 document.getElementById('more').onclick=renderMore;
-['q','fexp','frare','fkind','fsort','fscope','fstock','fpriced','ffav','fgroup','funit','fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax'].forEach(id=>{const el=document.getElementById(id); el.addEventListener('input',apply); el.addEventListener('change',apply);});
+['q','fexp','frare','fkind','fsort','fscope','fstock','fpriced','ffav','fgroup','funit','fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax','fvanilla'].forEach(id=>{const el=document.getElementById(id); el.addEventListener('input',apply); el.addEventListener('change',apply);});
 (function(){ const hd=document.querySelector('header'); let lastY=window.scrollY||0;
  window.addEventListener('scroll',()=>{ const y=window.scrollY||0;
   if(y>200&&y>lastY+4)hd.classList.add('hide'); else if(y<lastY-4||y<=200)hd.classList.remove('hide');
@@ -465,7 +469,7 @@ function parseCond(seg,t,idx,len,term){
  return cond;
 }
 function linkifyText(t){
- const re=/(カード名に「[^」]+」を含む(?:ライブカード|エネルギーカード|メンバー)?|カード名が「[^」]+」の(?:ライブカード|エネルギーカード|メンバー|カード)?|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?『[^』]+』(?:の(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?(?:ライブカード|エネルギーカード|メンバー|カード))?|「[^」]+」)/g; let out='', last=0, m;
+ const re=/(能力を持たない『[^』]+』のカード|能力を持たないメンバー(?:カード)?|カード名に「[^」]+」を含む(?:ライブカード|エネルギーカード|メンバー)?|カード名が「[^」]+」の(?:ライブカード|エネルギーカード|メンバー|カード)?|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?『[^』]+』(?:の(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?(?:ライブカード|エネルギーカード|メンバー|カード))?|「[^」]+」)/g; let out='', last=0, m;
  while((m=re.exec(t))){
    out+=esc(t.slice(last,m.index));
    const seg=m[1], inner=seg.slice(1,-1);
@@ -473,6 +477,16 @@ function linkifyText(t){
      const nm=seg.match(/カード名に「([^」]+)」を含む(ライブカード|エネルギーカード|メンバー)?/)||seg.match(/カード名が「([^」]+)」の(ライブカード|エネルギーカード|メンバー|カード)?/);
      const kind=nm[2]&&nm[2]!=='カード'?nm[2].replace(/カード$/,''):null;
      out+='<a class="reflink" data-nterm="'+esc(nm[1])+'"'+(kind?' data-nkind="'+kind+'"':'')+'>'+esc(seg)+'</a>';
+   }
+   else if(seg.startsWith('能力を持たない')){
+     if(seg.includes('『')){
+       const bm=seg.match(/『([^』]+)』/), term=canonFW(bm[1]); const cond={vanilla:1};
+       if(GROUPSET.has(term))cond.g=term; else if(UNITSET.has(term))cond.u=term;
+       if(cond.g||cond.u)out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify(cond))+'">'+esc(seg)+'</a>';
+       else out+=esc(seg);
+     } else {
+       out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify({kind:'メンバー',vanilla:1}))+'">'+esc(seg)+'</a>';
+     }
    }
    else if(seg.includes('『')){
      const bm=seg.match(/『([^』]+)』/), term=canonFW(bm[1]), cond=parseCond(seg,t,m.index,seg.length,term);
@@ -490,6 +504,7 @@ function resetFilters(){
  document.getElementById('q').value='';
  document.getElementById('fexp').value=''; document.getElementById('frare').value=''; document.getElementById('fkind').value=''; document.getElementById('fsort').value='cheap';
  document.getElementById('ffav').checked=false;
+ document.getElementById('fvanilla').checked=false;
  ['fgroup','funit'].forEach(id=>document.getElementById(id).value='');
  ['fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax'].forEach(id=>document.getElementById(id).value='');
  colSel.clear(); fcolors.querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));
@@ -500,6 +515,7 @@ function resetForJump(){
  ['fgroup','funit'].forEach(id=>document.getElementById(id).value='');
  ['fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax'].forEach(id=>document.getElementById(id).value='');
  colSel.clear(); fcolors.querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));
+ document.getElementById('fvanilla').checked=false;
  document.getElementById('fscope').value='text'; try{localStorage.setItem('loveca_scope','text');}catch(e){}
  document.getElementById('fadv').style.display='none'; document.getElementById('fadvbtn').textContent='詳細絞り込み ▼';
 }
@@ -527,6 +543,7 @@ function jumpCond(cond){
  if(cond.smin!=null)document.getElementById('fscoremin').value=cond.smin;
  if(cond.cmax!=null)document.getElementById('fcostmax').value=cond.cmax;
  if(cond.cmin!=null)document.getElementById('fcostmin').value=cond.cmin;
+ if(cond.vanilla)document.getElementById('fvanilla').checked=true;
  document.getElementById('fadv').style.display='flex'; document.getElementById('fadvbtn').textContent='詳細絞り込み ▲';
  apply(); window.scrollTo(0,0);
 }
