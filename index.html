@@ -91,10 +91,12 @@ a{color:var(--acc)}
 .controls.adv{border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}
 .rng{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:3px}
 .rng input{width:64px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:13px}
-.chips{display:flex;gap:4px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.fgroup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.flabel{font-size:12px;color:var(--sub);white-space:nowrap}
 .chip{border:1.5px solid var(--c,var(--line));background:var(--card);color:var(--sub);border-radius:999px;padding:5px 9px;font-size:12px;cursor:pointer}
-.chip[data-col="桃"]{--c:#ff8fb8}.chip[data-col="赤"]{--c:#ff6b6b}.chip[data-col="黄"]{--c:#eec82a}.chip[data-col="緑"]{--c:#7be495}.chip[data-col="青"]{--c:#6bc5ff}.chip[data-col="紫"]{--c:#c39bff}.chip[data-col="ALL"]{--c:#ff9ecf}
-.chip.on{background:var(--c);color:#26221f;border-color:var(--c);font-weight:700}
+.chip[data-col="桃"]{--c:#ff8fb8}.chip[data-col="赤"]{--c:#ff6b6b}.chip[data-col="黄"]{--c:#eec82a}.chip[data-col="緑"]{--c:#7be495}.chip[data-col="青"]{--c:#6bc5ff}.chip[data-col="紫"]{--c:#c39bff}.chip[data-col="ALL"]{--c:#ff9ecf}.chip[data-col="draw"]{--c:#90a4ae}.chip[data-col="score"]{--c:#ffb35c}
+.chip.on{background:var(--c,var(--acc));color:#26221f;border-color:var(--c,var(--acc));font-weight:700}
 .close{display:block;margin:14px auto 4px;padding:9px 30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}
 .txt{font-size:13px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap}
 .reflink{color:var(--acc);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
@@ -153,9 +155,8 @@ svg.graph{width:100%;height:120px;background:var(--card);border:1px solid var(--
 <span class="rng">ハート数 <input type="number" id="fheartmin" min="0" placeholder="下限">〜<input type="number" id="fheartmax" min="0" placeholder="上限"></span>
 <span class="rng">ブレード数 <input type="number" id="fblademin" min="0" placeholder="下限">〜<input type="number" id="fblademax" min="0" placeholder="上限"></span>
 <span class="rng">価格 <input type="number" id="fpricemin" min="0" placeholder="下限">〜<input type="number" id="fpricemax" min="0" placeholder="上限">円</span>
-<span class="chips" id="fcolors"></span>
-<span class="rng">ブレードハート</span>
-<span class="chips" id="fbhcolors"></span>
+<span class="fgroup"><span class="flabel">ハート</span><span class="chips" id="fcolors"></span></span>
+<span class="fgroup"><span class="flabel">ブレードハート</span><span class="chips" id="fbhcolors"></span></span>
 <label class="chk"><input type="checkbox" id="fvanilla"> バニラ（テキストなし）</label>
 <button type="button" id="fclear" class="advbtn">条件クリア</button>
 </div>
@@ -191,7 +192,7 @@ fcolors.innerHTML=HCOLS.map(col=>'<button type="button" class="chip" data-col="'
 fcolors.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const col=b.getAttribute('data-col'); if(colSel.has(col)){colSel.delete(col);b.classList.remove('on');}else{colSel.add(col);b.classList.add('on');} apply();});
 const bhSel=new Set();
 const fbhcolors=document.getElementById('fbhcolors');
-fbhcolors.innerHTML=['桃','赤','黄','緑','青','紫','ALL'].map(col=>'<button type="button" class="chip" data-col="'+col+'">'+(col==='ALL'?'💖ALL':COL_EMOJI[col]+col)+'</button>').join('');
+fbhcolors.innerHTML=['桃','赤','黄','緑','青','紫','ALL','draw','score'].map(col=>'<button type="button" class="chip" data-col="'+col+'">'+(col==='ALL'?'💖ALL':col==='draw'?'ドロー':col==='score'?'スコア':COL_EMOJI[col]+col)+'</button>').join('');
 fbhcolors.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const col=b.getAttribute('data-col'); if(bhSel.has(col)){bhSel.delete(col);b.classList.remove('on');}else{bhSel.add(col);b.classList.add('on');} apply();});
 function hasBh(c,col){return !!(c.bh&&c.bh[col]>0);}
 const funit=document.getElementById('funit');
@@ -433,7 +434,7 @@ function openDetail(cn){
  const rareBtn=sibs.length?'<button class="rarebtn" onclick="openRare()">別レアリティ（'+sibs.length+'）</button>':'';
  s.innerHTML='<button class="xbtn" onclick="closeDetail()" aria-label="閉じる">✕</button><div class="imgwrap'+(c.card_kind==='ライブ'?' live':'')+'"><img class="big" id="bigimg" alt="">'+rareBtn+'</div><h2>'+esc(c.card_name)+'</h2><div class="sub">'+esc(cn)+' ／ '+esc(c.rare)+' ／ '+esc(c.card_kind)+' ／ '+esc(c.expansion_name)+'</div>'+
  '<button class="favtoggle'+(FAVS.has(cn)?' on':'')+'" id="favtoggle" data-cn="'+esc(cn)+'" onclick="toggleFav(\''+cn.replace(/'/g,"\\'")+'\')">'+(FAVS.has(cn)?'★ お気に入り済み':'☆ お気に入りに追加')+'</button>'+
- statHtml+
+ statHtml+statsHtml(c)+
  '<div class="sec">販売価格（ショップ別）</div>'+sumHtml+'<table><tr><th>ショップ</th><th>価格</th><th>在庫</th><th></th></tr>'+rows+'</table>'+
  '<div class="sec">最安値の推移</div>'+graphSVG(cn)+
  '<div class="sec">ほかの店で調べる</div><div class="links">'+links+'</div>'+
@@ -482,6 +483,21 @@ function parseCond(seg,t,idx,len,term){
 }
 const HEART_EMOJI={'1':'🩷','2':'❤️','3':'💛','4':'💚','5':'💙','6':'💜','7':'🧡'};
 function heartFmt(s){return s.replace(/\[heart0([1-7])\]/g,(m,n)=>HEART_EMOJI[n]||m).replace(/\[heart0\]/g,'🤍');}
+function statsHtml(c){
+ const ord=k=>{const i=HCOLS.indexOf(k); return i<0?9:i;};
+ const hstr=h=>Object.entries(h||{}).filter(([,v])=>v>0).sort((a,b)=>ord(a[0])-ord(b[0])).map(([k,v])=>(COL_EMOJI[k]||k)+v).join(' ');
+ const bits=[];
+ if(c.card_kind==='メンバー'){
+   if(c.cost!=null)bits.push('コスト '+c.cost);
+   if(c.hearts&&hstr(c.hearts))bits.push('ハート '+hstr(c.hearts));
+   if(c.blade!=null)bits.push('ブレード数 '+c.blade);
+ }else if(c.card_kind==='ライブ'){
+   if(c.score!=null)bits.push('スコア '+c.score);
+   if(c.req&&hstr(c.req))bits.push('必要ハート '+hstr(c.req)+(c.reqAny?' 🤍'+c.reqAny:''));
+ }
+ if(c.bh){const s=Object.entries(c.bh).filter(([,v])=>v>0).sort((a,b)=>ord(a[0])-ord(b[0])).map(([k,v])=>k==='draw'?'ドロー':k==='score'?'スコア+'+v:k==='ALL'?'💖'+v:(COL_EMOJI[k]||k)+v).join(' '); if(s)bits.push('ブレードハート '+s);}
+ return bits.length?'<div class="sec">カード情報</div><div class="dstat" style="font-size:13px;color:var(--sub)">'+bits.join(' ／ ')+'</div>':'';
+}
 function linkifyText(t){
  const re=/(能力を持たない『[^』]+』のカード|能力を持たないメンバー(?:カード)?|カード名に「[^」]+」を含む(?:ライブカード|エネルギーカード|メンバー)?|カード名が「[^」]+」の(?:ライブカード|エネルギーカード|メンバー|カード)?|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?『[^』]+』(?:の(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?(?:ライブカード|エネルギーカード|メンバー|カード))?|「[^」]+」)/g; let out='', last=0, m;
  while((m=re.exec(t))){
