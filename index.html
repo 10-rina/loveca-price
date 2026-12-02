@@ -21,6 +21,15 @@ h1{font-size:19px;margin:0 0 2px}
 main{padding:10px 12px 40px}
 .count{font-size:13px;color:var(--sub);margin:4px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+@media (max-width:640px){
+.grid{grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{padding:6px;display:flex;flex-direction:column}
+.tile>div:last-child{flex:1;display:flex;flex-direction:column}
+.tile .nm{font-size:11px}
+.tile .no{font-size:10px;margin-top:auto}
+.tile .pr{font-size:14px}
+.tile .st{font-size:10px;white-space:nowrap;overflow:hidden}
+}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;position:relative}
 .favbtn{flex:0 0 auto;width:30px;height:30px;margin-top:4px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:15px;line-height:1;cursor:pointer}
 .favbtn.on{color:#fff;background:var(--acc);border-color:var(--acc)}
@@ -162,6 +171,8 @@ const fexp=document.getElementById('fexp'); fexp.innerHTML='<option value="">収
 const rares=[...new Set(CARDS.map(c=>c.rare))].sort();
 const frare=document.getElementById('frare'); frare.innerHTML='<option value="">レアリティすべて</option>'+rares.map(e=>'<option>'+e+'</option>').join('');
 function cheapest(cn){const l=PRICES[cn]; if(!l||!l.length) return null; const s=l.filter(x=>x.stock==null||x.stock>0); return (s.length?s:l)[0];}
+const SHOPSHORT={'カードラボ':'ラボ','トレカフラワー':'フラワー','ホビーステーション':'ホビステ','トレカプラザ55':'プラザ55'};
+function shortShop(s){return SHOPSHORT[s]||s;}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 let filtered=[], shown=0; const PAGE=60;
 const HCOLS=['桃','赤','黄','緑','青','紫'];
@@ -245,12 +256,12 @@ function renderMore(){
    let ph='';
    if(ch&&ch.stock===0){
      d.classList.add('sold');
-     ph='<div class="pr">'+ch.price.toLocaleString()+'円</div><div class="st">'+esc(ch.shop)+'／在庫なし</div>';
+     ph='<div class="pr">'+ch.price.toLocaleString()+'円</div><div class="st">'+esc(shortShop(ch.shop))+'／在庫なし</div>';
    } else if(ch){
      let diff=''; const pc=priceChg(c.card_number);
      if(pc&&pc.dv>0)diff=' <span class="diff-up">↑'+pc.dv+'</span>'; else if(pc&&pc.dv<0)diff=' <span class="diff-down">↓'+(-pc.dv)+'</span>';
      let bd=''; const ss=stockState(c.card_number); if(ss)bd='<span class="stk '+(ss==='re'?'re':'new')+'">'+(ss==='re'?'再入荷':'入荷')+'</span>';
-     ph='<div class="pr">'+bd+ch.price.toLocaleString()+'円'+diff+'</div><div class="st">'+esc(ch.shop)+(ch.condition==='特価'?'・特価':'')+'／'+(ch.stock==null?'在庫あり':'在庫'+ch.stock+'枚')+'</div>';
+     ph='<div class="pr">'+bd+ch.price.toLocaleString()+'円'+diff+'</div><div class="st">'+esc(shortShop(ch.shop))+(ch.condition==='特価'?'・特価':'')+'／'+(ch.stock==null?'在庫あり':'在庫'+ch.stock+'枚')+'</div>';
    } else { d.classList.add('sold'); ph='<div class="st">価格なし</div>'; }
    const orig=IMGBASE+c.picture; const iu=px(orig,320);
    const imgTag='<img data-lsrc="'+iu+'" data-orig="'+orig+'" alt="">';
