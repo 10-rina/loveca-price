@@ -92,8 +92,9 @@ a{color:var(--acc)}
 .rng{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:3px}
 .rng input{width:64px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:13px}
 .chips{display:flex;gap:4px}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer}
-.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip{border:1.5px solid var(--c,var(--line));background:var(--card);color:var(--sub);border-radius:999px;padding:5px 9px;font-size:12px;cursor:pointer}
+.chip[data-col="桃"]{--c:#ff8fb8}.chip[data-col="赤"]{--c:#ff6b6b}.chip[data-col="黄"]{--c:#eec82a}.chip[data-col="緑"]{--c:#7be495}.chip[data-col="青"]{--c:#6bc5ff}.chip[data-col="紫"]{--c:#c39bff}
+.chip.on{background:var(--c);color:#26221f;border-color:var(--c);font-weight:700}
 .close{display:block;margin:14px auto 4px;padding:9px 30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}
 .txt{font-size:13px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap}
 .reflink{color:var(--acc);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
@@ -182,7 +183,8 @@ let filtered=[], shown=0; const PAGE=60;
 const HCOLS=['桃','赤','黄','緑','青','紫'];
 const colSel=new Set();
 const fcolors=document.getElementById('fcolors');
-fcolors.innerHTML=HCOLS.map(col=>'<button type="button" class="chip" data-col="'+col+'">'+col+'</button>').join('');
+const COL_EMOJI={'桃':'🩷','赤':'❤️','黄':'💛','緑':'💚','青':'💙','紫':'💜'};
+fcolors.innerHTML=HCOLS.map(col=>'<button type="button" class="chip" data-col="'+col+'">'+COL_EMOJI[col]+col+'</button>').join('');
 fcolors.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const col=b.getAttribute('data-col'); if(colSel.has(col)){colSel.delete(col);b.classList.remove('on');}else{colSel.add(col);b.classList.add('on');} apply();});
 const funit=document.getElementById('funit');
 [...new Set(CARDS.map(c=>c.u).filter(Boolean))].sort().forEach(u=>{const o=document.createElement('option'); o.textContent=u; funit.appendChild(o);});
