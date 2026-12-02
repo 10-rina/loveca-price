@@ -246,7 +246,7 @@ function apply(){
  if(window.scrollY>0)window.scrollTo(0,0);
 }
 const queue=[]; let active=0;
-function pump(){while(active<3&&queue.length){const im=queue.shift(); active++; const u=im.getAttribute('data-lsrc'); im.onload=()=>{active--;pump();}; im.onerror=()=>{const o=im.getAttribute('data-orig'); if(o&&im.src!==o){im.src=o;}else{active--;pump();}}; im.src=u;}}
+function pump(){while(active<3&&queue.length){const im=queue.shift(); active++; const u=im.getAttribute('data-lsrc'); im.onload=()=>{active--;pump();}; im.onerror=()=>{const st=+(im.getAttribute('data-try')||0); im.setAttribute('data-try',st+1); if(st===0){setTimeout(()=>{im.src=u;},600);} else if(st===1){const u2=u.replace('w=320','w=640'); if(u2!==u){im.src=u2;} else {active--;pump();}} else {active--;pump();}}; im.src=u;}}
 const __io=('IntersectionObserver' in window)?new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const im=en.target; __io.unobserve(im); queue.push(im); pump();}});},{rootMargin:'900px'}):null;
 window.__io=__io;
 function watch(im){if(__io)__io.observe(im); else {queue.push(im); pump();}}
@@ -267,7 +267,7 @@ function renderMore(){
      ph='<div class="pr">'+bd+ch.price.toLocaleString()+'円'+diff+'</div><div class="st">'+esc(shortShop(ch.shop))+(ch.condition==='特価'?'・特価':'')+'／'+(ch.stock==null?'在庫あり':'在庫'+ch.stock+'枚')+'</div>';
    } else { d.classList.add('sold'); ph='<div class="st">価格なし</div>'; }
    const orig=IMGBASE+c.picture; const iu=px(orig,320);
-   const imgTag='<img data-lsrc="'+iu+'" data-orig="'+orig+'" alt="">';
+   const imgTag='<img data-lsrc="'+iu+'" data-orig="'+orig+'" alt=""'+(c.card_kind==='ライブ'?' width="320" height="229"':' width="320" height="447"')+'>';
    d.innerHTML=c.card_kind==='ライブ'?'<div class="livewrap">'+imgTag+'</div>':'<div class="imgwrap">'+imgTag+'</div>';
    const info=document.createElement('div'); info.innerHTML='<div class="nmrow"><div class="nm">'+esc(c.card_name)+'<span class="rare">'+esc(c.rare)+'</span></div><button class="favbtn'+(FAVS.has(c.card_number)?' on':'')+'" data-cn="'+esc(c.card_number)+'" aria-label="お気に入り">★</button></div><div class="no">'+esc(c.card_number)+'</div>'+ph; d.appendChild(info);
    const fb=d.querySelector('.favbtn'); fb.onclick=e=>{e.stopPropagation(); toggleFav(c.card_number);};
