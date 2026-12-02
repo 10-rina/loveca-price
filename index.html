@@ -668,7 +668,6 @@ function jumpCond(cond){
  if(cond.vanilla)document.getElementById('fvanilla').checked=true;
  if(cond.bhnone){bhNone=true; paintSel();}
  if(cond.bhhas){bhHas=true; paintSel();}
- document.getElementById('fadv').style.display='flex'; document.getElementById('fadvbtn').textContent='詳細絞り込み ▲';
  apply(); window.scrollTo(0,0);
 }
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeDetail();});
