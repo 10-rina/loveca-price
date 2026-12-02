@@ -242,6 +242,7 @@ function apply(){
  queue.length=0; if(window.__io) __io.disconnect();
  document.getElementById('count').textContent=filtered.length+"件";
  renderMore();
+ if(window.scrollY>0)window.scrollTo(0,0);
 }
 const queue=[]; let active=0;
 function pump(){while(active<3&&queue.length){const im=queue.shift(); active++; const u=im.getAttribute('data-lsrc'); im.onload=()=>{active--;pump();}; im.onerror=()=>{const o=im.getAttribute('data-orig'); if(o&&im.src!==o){im.src=o;}else{active--;pump();}}; im.src=u;}}
