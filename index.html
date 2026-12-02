@@ -468,6 +468,8 @@ function parseCond(seg,t,idx,len,term){
  else if(/のメンバー/.test(kindSrc))cond.kind='メンバー';
  return cond;
 }
+const HEART_EMOJI={'1':'🩷','2':'❤️','3':'💛','4':'💚','5':'💙','6':'💜','7':'🧡'};
+function heartFmt(s){return s.replace(/\[heart0([1-7])\]/g,(m,n)=>HEART_EMOJI[n]||m).replace(/\[heart0\]/g,'🤍');}
 function linkifyText(t){
  const re=/(能力を持たない『[^』]+』のカード|能力を持たないメンバー(?:カード)?|カード名に「[^」]+」を含む(?:ライブカード|エネルギーカード|メンバー)?|カード名が「[^」]+」の(?:ライブカード|エネルギーカード|メンバー|カード)?|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?『[^』]+』(?:の(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?(?:ライブカード|エネルギーカード|メンバー|カード))?|「[^」]+」)/g; let out='', last=0, m;
  while((m=re.exec(t))){
@@ -498,7 +500,7 @@ function linkifyText(t){
    last=m.index+seg.length;
  }
  out+=esc(t.slice(last));
- return out;
+ return heartFmt(out);
 }
 function resetFilters(){
  document.getElementById('q').value='';
