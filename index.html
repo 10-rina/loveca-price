@@ -494,7 +494,6 @@ function resetFilters(){
 function jumpName(term,kind){
  closeDetail();
  document.getElementById('fscope').value='name'; try{localStorage.setItem('loveca_scope','name');}catch(e){}
- resetFilters();
  document.getElementById('q').value=term;
  if(kind)document.getElementById('fkind').value=kind;
  apply(); window.scrollTo(0,0);
@@ -502,13 +501,11 @@ function jumpName(term,kind){
 function jumpRef(term){
  closeDetail();
  document.getElementById('fscope').value='text'; try{localStorage.setItem('loveca_scope','text');}catch(e){}
- resetFilters();
  document.getElementById('q').value=term;
  apply(); window.scrollTo(0,0);
 }
 function jumpCond(cond){
  closeDetail();
- resetFilters();
  if(cond.g)document.getElementById('fgroup').value=cond.g;
  if(cond.u)document.getElementById('funit').value=cond.u;
  if(cond.kind)document.getElementById('fkind').value=cond.kind;
