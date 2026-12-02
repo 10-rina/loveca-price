@@ -434,11 +434,12 @@ function openDetail(cn){
  const rareBtn=sibs.length?'<button class="rarebtn" onclick="openRare()">別レアリティ（'+sibs.length+'）</button>':'';
  s.innerHTML='<button class="xbtn" onclick="closeDetail()" aria-label="閉じる">✕</button><div class="imgwrap'+(c.card_kind==='ライブ'?' live':'')+'"><img class="big" id="bigimg" alt="">'+rareBtn+'</div><h2>'+esc(c.card_name)+'</h2><div class="sub">'+esc(cn)+' ／ '+esc(c.rare)+' ／ '+esc(c.card_kind)+' ／ '+esc(c.expansion_name)+'</div>'+
  '<button class="favtoggle'+(FAVS.has(cn)?' on':'')+'" id="favtoggle" data-cn="'+esc(cn)+'" onclick="toggleFav(\''+cn.replace(/'/g,"\\'")+'\')">'+(FAVS.has(cn)?'★ お気に入り済み':'☆ お気に入りに追加')+'</button>'+
- statHtml+statsHtml(c)+
+ statHtml+
  '<div class="sec">販売価格（ショップ別）</div>'+sumHtml+'<table><tr><th>ショップ</th><th>価格</th><th>在庫</th><th></th></tr>'+rows+'</table>'+
  '<div class="sec">最安値の推移</div>'+graphSVG(cn)+
  '<div class="sec">ほかの店で調べる</div><div class="links">'+links+'</div>'+
  '<button type="button" class="advbtn" style="margin-top:10px" onclick="toggleShopLinks(this)">取扱ショップで直接調べる ▼</button><div class="links" id="shop6" style="display:none;margin-top:8px">'+shops6+'</div>'+
+ statsHtml(c)+
  (c.text?'<div class="sec">カードテキスト</div><div class="txt">'+linkifyText(c.text)+'</div>':'')+
  '<button class="close" onclick="closeDetail()">閉じる</button>';
  document.getElementById('modal').classList.add('open');
