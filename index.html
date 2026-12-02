@@ -208,8 +208,9 @@ fhearts.innerHTML=HCOLS.map(col=>hrowHtml(col,[1,2,3,4,5],COL_EMOJI[col]+col,'h'
 const bhCnt={}; HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0);
 const bhSel=new Set();
 let bhNone=false;
+let bhHas=false;
 const fbh=document.getElementById('fbh');
-fbh.innerHTML='<button type="button" class="chip" data-scope="bn" data-col="none">なし</button>'+HCOLS.concat(['ALL']).map(col=>'<button type="button" class="chip" data-scope="b" data-col="'+col+'" data-n="1">'+(col==='ALL'?'💖ALL':COL_EMOJI[col]+col)+'</button>').join('')+'<button type="button" class="chip" data-scope="bf" data-col="draw">ドロー</button><button type="button" class="chip" data-scope="bf" data-col="score">スコア</button>';
+fbh.innerHTML='<button type="button" class="chip" data-scope="bn" data-col="none">なし</button><button type="button" class="chip" data-scope="ba" data-col="has">あり</button>'+HCOLS.concat(['ALL']).map(col=>'<button type="button" class="chip" data-scope="b" data-col="'+col+'" data-n="1">'+(col==='ALL'?'💖ALL':COL_EMOJI[col]+col)+'</button>').join('')+'<button type="button" class="chip" data-scope="bf" data-col="draw">ドロー</button><button type="button" class="chip" data-scope="bf" data-col="score">スコア</button>';
 let paraMode='all';
 const fpara=document.getElementById('fpara');
 fpara.innerHTML=[['all','すべて'],['only','パラレルのみ'],['ex','パラレルを除く']].map(([v,l])=>'<button type="button" class="chip'+(v==='all'?' on':'')+'" data-v="'+v+'">'+l+'</button>').join('');
@@ -224,14 +225,15 @@ fillRange('fblademin',seq(0,9)); fillRange('fblademax',seq(0,9));
 
 function paintSel(){
  fhearts.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',heartSel[b.getAttribute('data-col')]===Number(b.getAttribute('data-n'))));
- fbh.querySelectorAll('.chip').forEach(b=>{const sc=b.getAttribute('data-scope'),col=b.getAttribute('data-col'); b.classList.toggle('on',sc==='bn'?bhNone:sc==='bf'?bhSel.has(col):bhCnt[col]===Number(b.getAttribute('data-n')));});
+ fbh.querySelectorAll('.chip').forEach(b=>{const sc=b.getAttribute('data-scope'),col=b.getAttribute('data-col'); b.classList.toggle('on',sc==='bn'?bhNone:sc==='ba'?bhHas:sc==='bf'?bhSel.has(col):bhCnt[col]===Number(b.getAttribute('data-n')));});
 }
 document.getElementById('fadv').addEventListener('click',e=>{
  const b=e.target.closest('.chip'); if(!b) return; const sc=b.getAttribute('data-scope'); if(!sc) return; const col=b.getAttribute('data-col');
  if(sc==='h'){const n=Number(b.getAttribute('data-n')); heartSel[col]=heartSel[col]===n?0:n;}
- else if(sc==='bn'){bhNone=!bhNone; if(bhNone){HCOLS.concat(['ALL']).forEach(c2=>bhCnt[c2]=0); bhSel.clear();}}
- else if(sc==='b'){bhNone=false; const n=Number(b.getAttribute('data-n')); bhCnt[col]=bhCnt[col]===n?0:n;}
- else if(sc==='bf'){bhNone=false; if(bhSel.has(col))bhSel.delete(col); else bhSel.add(col);}
+ else if(sc==='bn'){bhNone=!bhNone; if(bhNone){bhHas=false; HCOLS.concat(['ALL']).forEach(c2=>bhCnt[c2]=0); bhSel.clear();}}
+ else if(sc==='ba'){bhHas=!bhHas; if(bhHas){bhNone=false; HCOLS.concat(['ALL']).forEach(c2=>bhCnt[c2]=0); bhSel.clear();}}
+ else if(sc==='b'){bhNone=false; bhHas=false; const n=Number(b.getAttribute('data-n')); bhCnt[col]=bhCnt[col]===n?0:n;}
+ else if(sc==='bf'){bhNone=false; bhHas=false; if(bhSel.has(col))bhSel.delete(col); else bhSel.add(col);}
  paintSel(); apply();
 });
 document.querySelectorAll('.acc-h').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
@@ -299,6 +301,7 @@ function apply(){
    for(const col of HCOLS.concat(['ALL'])){const n=bhCnt[col]; if(n>0&&(!c.bh||(c.bh[col]||0)<n))return false;}
    if(bhSel.size){for(const col of bhSel){if(!hasBh(c,col))return false;}}
    if(bhNone){if(c.card_kind==='エネルギー')return false; if(c.bh&&Object.values(c.bh).some(v=>v>0))return false;}
+   if(bhHas&&!(c.bh&&Object.values(c.bh).some(v=>v>0)))return false;
    return true;});
  const cp=c=>{const x=cheapest(c.card_number); return x?x.price:1e12;};
  const hp=c=>cheapest(c.card_number)?0:1; // no-price cards always sort last, both directions
@@ -523,10 +526,11 @@ function parseCond(seg,t,idx,len,term){
  const cond={};
  if(GROUPSET.has(term))cond.g=term; else if(UNITSET.has(term))cond.u=term; else return null;
  let mm;
- if(mm=win.match(/スコア([０-９0-9]+)以下/))cond.smax=+digFW(mm[1]);
- if(mm=win.match(/スコア([０-９0-9]+)以上/))cond.smin=+digFW(mm[1]);
- if(mm=win.match(/コスト([０-９0-9]+)以下/))cond.cmax=+digFW(mm[1]);
- if(mm=win.match(/コスト([０-９0-9]+)以上/))cond.cmin=+digFW(mm[1]);
+ if(mm=win.match(/スコアが?([０-９0-9]+)以下/))cond.smax=+digFW(mm[1]);
+ if(mm=win.match(/スコアが?([０-９0-9]+)以上/))cond.smin=+digFW(mm[1]);
+ if(mm=win.match(/コストが?([０-９0-9]+)以下/))cond.cmax=+digFW(mm[1]);
+ if(mm=win.match(/コストが?([０-９0-9]+)以上/))cond.cmin=+digFW(mm[1]);
+ if(mm=win.match(/ハートを([０-９0-9]+)つ以上持/))cond.hmin=+digFW(mm[1]);
  const kindSrc=/ライブカード|エネルギーカード|のメンバー/.test(seg)?seg:after;
  if(/ライブカード/.test(kindSrc))cond.kind='ライブ';
  else if(/エネルギーカード/.test(kindSrc))cond.kind='エネルギー';
@@ -551,27 +555,42 @@ function statsHtml(c){
  return bits.length?'<div class="sec">カード情報</div><div class="dstat" style="font-size:13px;color:var(--sub)">'+bits.join(' ／ ')+'</div>':'';
 }
 function linkifyText(t){
- const re=/(ブレードハートを持たない『[^』]+』の(?:メンバーカード(?!の?場合)|メンバー(?!カード)|カード(?!の?場合))|ブレードハートを持たない(?:メンバーカード(?!の?場合)|メンバー(?!カード))|ブレードハートを持たないカード(?!の?場合)|能力を持たない『[^』]+』のカード|能力を持たないメンバー(?:カード)?|カード名に「[^」]+」を含む(?:ライブカード|エネルギーカード|メンバー)?|カード名が「[^」]+」の(?:ライブカード|エネルギーカード|メンバー|カード)?|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?『[^』]+』(?:の(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?(?:ライブカード|エネルギーカード|メンバー|カード))?|「[^」]+」)/g; let out='', last=0, m;
+ const re=/((?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?ブレードハートを持たない『[^』]+』の(?:メンバーカード(?!の?場合)|メンバー(?!カード)|カード(?!の?場合))|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?ブレードハートを持たない(?:メンバーカード(?!の?場合)|メンバー(?!カード))|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?ブレードハートを持たないカード(?!の?場合)|ブレードハートを持つ『[^』]+』の(?:メンバーカード(?!の?場合)|メンバー(?!カード)|カード(?!の?場合))|ブレードハートを持つ(?:メンバーカード(?!の?場合)|メンバー(?!カード))|ブレードハートを持つカード(?!の?場合)|能力を持たない『[^』]+』のカード|能力を持たないメンバー(?:カード)?|カード名に「[^」]+」を含む(?:ライブカード|エネルギーカード|メンバー)?|カード名が「[^」]+」の(?:ライブカード|エネルギーカード|メンバー|カード)?|(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?『[^』]+』(?:の(?:(?:スコア|コスト)[０-９0-9]+(?:以下|以上)の)?(?:ライブカード|エネルギーカード|メンバー|カード))?|(?:スコア|コスト)が?[０-９0-9]+(?:以下|以上)の?(?:メンバーカード|ライブカード|エネルギーカード|メンバー|ライブ|カード)|「[^」]+」)/g; let out='', last=0, m;
  while((m=re.exec(t))){
    out+=esc(t.slice(last,m.index));
-   const seg=m[1], inner=seg.slice(1,-1);
+   const seg=m[1], inner=seg.slice(1,-1), negAfter=t.startsWith('以外',m.index+seg.length);
    if(seg.startsWith('カード名')){
      const nm=seg.match(/カード名に「([^」]+)」を含む(ライブカード|エネルギーカード|メンバー)?/)||seg.match(/カード名が「([^」]+)」の(ライブカード|エネルギーカード|メンバー|カード)?/);
      const kind=nm[2]&&nm[2]!=='カード'?nm[2].replace(/カード$/,''):null;
      out+='<a class="reflink" data-nterm="'+esc(nm[1])+'"'+(kind?' data-nkind="'+kind+'"':'')+'>'+esc(seg)+'</a>';
    }
-   else if(seg.startsWith('ブレードハートを持たない')){
-     const cond={bhnone:1};
-     const bm=seg.match(/『([^』]+)』/);
-     if(bm){const term=canonFW(bm[1]); if(GROUPSET.has(term))cond.g=term; else if(UNITSET.has(term))cond.u=term;}
-     if(seg.includes('メンバー'))cond.kind='メンバー';
-     out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify(cond))+'">'+esc(seg)+'</a>';
+   else if(seg.startsWith('ブレードハートを持たない')||/^(?:スコア|コスト)[０-９0-9]+(?:以下|以上)のブレードハートを持たない/.test(seg)){
+     if(negAfter){out+=esc(seg);}
+     else{
+       const cond={bhnone:1};
+       const bm=seg.match(/『([^』]+)』/);
+       if(bm){const term=canonFW(bm[1]); if(GROUPSET.has(term))cond.g=term; else if(UNITSET.has(term))cond.u=term;}
+       if(seg.includes('メンバー'))cond.kind='メンバー';
+       const pm=seg.match(/(スコア|コスト)([０-９0-9]+)(以下|以上)/);
+       if(pm){const v=+digFW(pm[2]); cond[pm[1]==='スコア'?(pm[3]==='以下'?'smax':'smin'):(pm[3]==='以下'?'cmax':'cmin')]=v;}
+       out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify(cond))+'">'+esc(seg)+'</a>';
+     }
+   }
+   else if(seg.startsWith('ブレードハートを持つ')){
+     if(negAfter){out+=esc(seg);}
+     else{
+       const cond={bhhas:1};
+       const bm=seg.match(/『([^』]+)』/);
+       if(bm){const term=canonFW(bm[1]); if(GROUPSET.has(term))cond.g=term; else if(UNITSET.has(term))cond.u=term;}
+       if(seg.includes('メンバー'))cond.kind='メンバー'; else if(seg.includes('ライブ'))cond.kind='ライブ';
+       out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify(cond))+'">'+esc(seg)+'</a>';
+     }
    }
    else if(seg.startsWith('能力を持たない')){
      if(seg.includes('『')){
        const bm=seg.match(/『([^』]+)』/), term=canonFW(bm[1]); const cond={vanilla:1};
        if(GROUPSET.has(term))cond.g=term; else if(UNITSET.has(term))cond.u=term;
-       if(cond.g||cond.u)out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify(cond))+'">'+esc(seg)+'</a>';
+       if((cond.g||cond.u)&&!negAfter)out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify(cond))+'">'+esc(seg)+'</a>';
        else out+=esc(seg);
      } else {
        out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify({kind:'メンバー',vanilla:1}))+'">'+esc(seg)+'</a>';
@@ -579,8 +598,16 @@ function linkifyText(t){
    }
    else if(seg.includes('『')){
      const bm=seg.match(/『([^』]+)』/), term=canonFW(bm[1]), cond=parseCond(seg,t,m.index,seg.length,term);
-     if(cond)out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify(cond))+'">'+esc(seg)+'</a>';
+     if(cond&&!negAfter)out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify(cond))+'">'+esc(seg)+'</a>';
      else out+=esc(seg);
+   } else if(/^(?:スコア|コスト)/.test(seg)&&!seg.includes('『')){
+     if(t.slice(Math.max(0,m.index-16),m.index).includes('』')){out+=esc(seg);}
+     else{
+       const cond={}; const pm=seg.match(/(スコア|コスト)が?([０-９0-9]+)(以下|以上)/);
+       const v=+digFW(pm[2]); cond[pm[1]==='スコア'?(pm[3]==='以下'?'smax':'smin'):(pm[3]==='以下'?'cmax':'cmin')]=v;
+       if(seg.includes('メンバー'))cond.kind='メンバー'; else if(seg.includes('ライブ'))cond.kind='ライブ'; else if(seg.includes('エネルギー'))cond.kind='エネルギー';
+       out+='<a class="reflink" data-cond="'+encodeURIComponent(JSON.stringify(cond))+'">'+esc(seg)+'</a>';
+     }
    } else if(NAMESET.has(inner)){
      out+='<a class="reflink" data-term="'+esc(inner)+'">'+esc(seg)+'</a>';
    } else out+=esc(seg);
@@ -597,7 +624,7 @@ function resetFilters(){
  ['fgroup','funit'].forEach(id=>document.getElementById(id).value='');
  ['fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax','fblademin','fblademax'].forEach(id=>document.getElementById(id).value='');
  HCOLS.concat(['フリー']).forEach(col=>heartSel[col]=0);
- HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0); bhSel.clear(); bhNone=false; paintSel();
+ HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0); bhSel.clear(); bhNone=false; bhHas=false; paintSel();
  paraMode='all'; paintPara();
 }
 function resetForJump(){
@@ -606,7 +633,7 @@ function resetForJump(){
  ['fgroup','funit'].forEach(id=>document.getElementById(id).value='');
  ['fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax','fblademin','fblademax'].forEach(id=>document.getElementById(id).value='');
  HCOLS.concat(['フリー']).forEach(col=>heartSel[col]=0);
- HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0); bhSel.clear(); bhNone=false; paintSel();
+ HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0); bhSel.clear(); bhNone=false; bhHas=false; paintSel();
  paraMode='all'; paintPara();
  document.getElementById('fvanilla').checked=false;
  document.getElementById('fscope').value='text'; try{localStorage.setItem('loveca_scope','text');}catch(e){}
@@ -636,8 +663,11 @@ function jumpCond(cond){
  if(cond.smin!=null)document.getElementById('fscoremin').value=cond.smin;
  if(cond.cmax!=null)document.getElementById('fcostmax').value=cond.cmax;
  if(cond.cmin!=null)document.getElementById('fcostmin').value=cond.cmin;
+ if(cond.hmax!=null)document.getElementById('fheartmax').value=cond.hmax;
+ if(cond.hmin!=null)document.getElementById('fheartmin').value=cond.hmin;
  if(cond.vanilla)document.getElementById('fvanilla').checked=true;
  if(cond.bhnone){bhNone=true; paintSel();}
+ if(cond.bhhas){bhHas=true; paintSel();}
  document.getElementById('fadv').style.display='flex'; document.getElementById('fadvbtn').textContent='詳細絞り込み ▲';
  apply(); window.scrollTo(0,0);
 }
