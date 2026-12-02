@@ -167,7 +167,7 @@ const CARDS=[{"card_number": "PL!-bp3-026-SECL", "card_name": "Oh,Love&Peace!", 
 const IMGBASE="https://llofficial-cardgame.com/wordpress/wp-content/images/cardlist/";
 function px(u,w){return "https://images.weserv.nl/?url="+encodeURIComponent(u.replace("https://",""))+"&w="+w+"&output=webp";}
 const byNo={}; CARDS.forEach(c=>byNo[c.card_number]=c);
-document.getElementById('meta').textContent="最終取得："+META.fetched_at.replace('T',' ')+" ／ 価格付き "+META.priced_cards+"種 ／ 全"+CARDS.length+"種";
+document.getElementById('meta').textContent="最終取得："+META.fetched_at.replace('T',' ')+" ／ 価格付き "+META.priced_cards+"種 ／ 全"+CARDS.length+"種 ／ build B5";
 const exps=[...new Set(CARDS.map(c=>c.expansion_name))].sort();
 const fexp=document.getElementById('fexp'); fexp.innerHTML='<option value="">収録すべて</option>'+exps.map(e=>'<option>'+e+'</option>').join('');
 const rares=[...new Set(CARDS.map(c=>c.rare))].sort();
