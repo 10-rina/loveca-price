@@ -168,7 +168,7 @@ svg.graph{width:100%;height:120px;background:var(--card);border:1px solid var(--
 <span class="rng">コスト <select id="fcostmin"></select>〜<select id="fcostmax"></select></span>
 <span class="rng">スコア <select id="fscoremin"></select>〜<select id="fscoremax"></select></span>
 <span class="rng">ブレード数 <select id="fblademin"></select>〜<select id="fblademax"></select></span>
-<span class="rng">価格 <select id="fpricemin"></select>〜<select id="fpricemax"></select>円</span>
+<span class="rng">価格 <input type="number" id="fpricemin" min="0" placeholder="下限">〜<input type="number" id="fpricemax" min="0" placeholder="上限">円</span>
 <div class="acc" id="acch"><button type="button" class="acc-h">所持/必要ハート <span class="bdg" id="bdgh">設定中</span><span class="acc-arw">▸</span></button><div class="acc-b"><span class="rng">ハート数 <select id="fheartmin"></select>〜<select id="fheartmax"></select></span><div id="fhearts" style="margin-top:6px"></div></div></div>
 <span class="fgroup"><span class="flabel">ブレードハート</span><span class="chips" id="fbh"></span></span>
 <span class="fgroup"><span class="flabel">パラレル</span><span class="chips" id="fpara"></span></span>
@@ -221,8 +221,7 @@ fillRange('fcostmin',seq(0,22)); fillRange('fcostmax',seq(0,22));
 fillRange('fscoremin',seq(0,10)); fillRange('fscoremax',seq(0,10));
 fillRange('fheartmin',seq(1,36)); fillRange('fheartmax',seq(1,36));
 fillRange('fblademin',seq(0,9)); fillRange('fblademax',seq(0,9));
-const PSTEPS=[100,300,500,1000,2000,3000,5000,10000,20000,30000,50000,100000];
-fillRange('fpricemin',PSTEPS); fillRange('fpricemax',PSTEPS);
+
 function paintSel(){
  fhearts.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',heartSel[b.getAttribute('data-col')]===Number(b.getAttribute('data-n'))));
  fbh.querySelectorAll('.chip').forEach(b=>{const sc=b.getAttribute('data-scope'),col=b.getAttribute('data-col'); b.classList.toggle('on',sc==='bn'?bhNone:sc==='bf'?bhSel.has(col):bhCnt[col]===Number(b.getAttribute('data-n')));});
