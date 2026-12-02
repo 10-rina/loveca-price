@@ -140,7 +140,7 @@ svg.graph{width:100%;height:120px;background:var(--card);border:1px solid var(--
 <select id="fexp"></select>
 <select id="frare"></select>
 <select id="fkind"><option value="">種別すべて</option><option>メンバー</option><option>ライブ</option><option>エネルギー</option></select>
-<select id="fsort"><option value="cheap">価格が安い順</option><option value="exp">価格が高い順</option><option value="name">名前順</option><option value="no">型番順</option></select>
+<select id="fsort"><option value="cheap">価格が安い順</option><option value="exp">価格が高い順</option><option value="csdesc">コスト/スコアが高い順</option><option value="csasc">コスト/スコアが低い順</option><option value="name">名前順</option><option value="no">型番順</option></select>
 <label class="chk"><input type="checkbox" id="ffav"> お気に入りのみ</label>
 <label class="chk"><input type="checkbox" id="fpriced" checked> 価格ありのみ</label>
 <label class="chk"><input type="checkbox" id="fstock"> 在庫ありのみ</label>
@@ -255,6 +255,7 @@ function apply(){
  const hp=c=>cheapest(c.card_number)?0:1; // no-price cards always sort last, both directions
  if(so==='cheap')filtered.sort((a,b)=>(hp(a)-hp(b))||(cp(a)-cp(b)));
  else if(so==='exp')filtered.sort((a,b)=>(hp(a)-hp(b))||(cp(b)-cp(a)));
+ else if(so==='csdesc'||so==='csasc'){const dir=so==='csdesc'?-1:1; const rank=c=>c.card_kind==='メンバー'?0:c.card_kind==='ライブ'?1:2; const val=c=>c.card_kind==='メンバー'?(c.cost==null?null:c.cost):c.card_kind==='ライブ'?(c.score==null?null:c.score):null; filtered.sort((a,b)=>(rank(a)-rank(b))||((val(a)==null?1:0)-(val(b)==null?1:0))||(val(a)!=null&&val(b)!=null?dir*(val(a)-val(b)):0)||a.card_number.localeCompare(b.card_number));}
  else if(so==='name')filtered.sort((a,b)=>a.card_name.localeCompare(b.card_name,'ja'));
  else filtered.sort((a,b)=>a.card_number.localeCompare(b.card_number));
  shown=0; document.getElementById('grid').innerHTML='';
