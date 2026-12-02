@@ -166,7 +166,7 @@ svg.graph{width:100%;height:120px;background:var(--card);border:1px solid var(--
 <span class="rng">スコア <input type="number" id="fscoremin" min="0" placeholder="下限">〜<input type="number" id="fscoremax" min="0" placeholder="上限"></span>
 <span class="rng">ブレード数 <input type="number" id="fblademin" min="0" placeholder="下限">〜<input type="number" id="fblademax" min="0" placeholder="上限"></span>
 <span class="rng">価格 <input type="number" id="fpricemin" min="0" placeholder="下限">〜<input type="number" id="fpricemax" min="0" placeholder="上限">円</span>
-<div class="acc" id="acch"><button type="button" class="acc-h">ハート <span class="bdg" id="bdgh">設定中</span><span class="acc-arw">▸</span></button><div class="acc-b"><div id="fhearts"></div><span class="rng" style="margin-top:8px">ハート数 <input type="number" id="fheartmin" min="0" placeholder="下限">〜<input type="number" id="fheartmax" min="0" placeholder="上限"></span></div></div>
+<div class="acc" id="acch"><button type="button" class="acc-h">所持/必要ハート <span class="bdg" id="bdgh">設定中</span><span class="acc-arw">▸</span></button><div class="acc-b"><div id="fhearts"></div><span class="rng" style="margin-top:8px">ハート数 <input type="number" id="fheartmin" min="0" placeholder="下限">〜<input type="number" id="fheartmax" min="0" placeholder="上限"></span></div></div>
 <span class="fgroup"><span class="flabel">ブレードハート</span><span class="chips" id="fbh"></span></span>
 <label class="chk"><input type="checkbox" id="fvanilla"> バニラ（テキストなし）</label>
 <button type="button" id="fclear" class="advbtn">条件クリア</button>
@@ -519,7 +519,7 @@ function statsHtml(c){
  const bits=[];
  if(c.card_kind==='メンバー'){
    if(c.cost!=null)bits.push('コスト '+c.cost);
-   if(c.hearts&&hstr(c.hearts))bits.push('ハート '+hstr(c.hearts));
+   if(c.hearts&&hstr(c.hearts))bits.push('所持ハート '+hstr(c.hearts));
    if(c.blade!=null)bits.push('ブレード数 '+c.blade);
  }else if(c.card_kind==='ライブ'){
    if(c.score!=null)bits.push('スコア '+c.score);
