@@ -581,7 +581,6 @@ function resetFilters(){
  HCOLS.concat(['フリー']).forEach(col=>heartSel[col]=0);
  HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0); bhSel.clear(); paintSel();
  paraMode='all'; paintPara();
- paraMode='all'; paintPara();
 }
 function resetForJump(){
  document.getElementById('q').value='';
@@ -590,6 +589,7 @@ function resetForJump(){
  ['fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax','fblademin','fblademax'].forEach(id=>document.getElementById(id).value='');
  HCOLS.concat(['フリー']).forEach(col=>heartSel[col]=0);
  HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0); bhSel.clear(); paintSel();
+ paraMode='all'; paintPara();
  document.getElementById('fvanilla').checked=false;
  document.getElementById('fscope').value='text'; try{localStorage.setItem('loveca_scope','text');}catch(e){}
  document.getElementById('fadv').style.display='none'; document.getElementById('fadvbtn').textContent='詳細絞り込み ▼';
