@@ -6,12 +6,13 @@
 <title>ラブカ価格検索</title>
 <style>
 *{touch-action:manipulation}
-html,body{overscroll-behavior:none;overflow-x:hidden}
+html,body{overscroll-behavior:none;overflow-x:clip}
 :root{--bg:#f6f4ef;--card:#fff;--ink:#26221c;--sub:#7a7264;--line:#e3ddd0;--acc:#d6336c;--acc2:#f8e1ec;--up:#c92a2a;--down:#1971c2}
 @media (prefers-color-scheme:dark){:root{--bg:#171512;--card:#23201b;--ink:#f0ead9;--sub:#a39a86;--line:#3a352c;--acc:#f06595;--acc2:#3d2430}}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 12px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 12px;transition:transform .25s ease}
+header.hide{transform:translateY(-100%)}
 h1{font-size:19px;margin:0 0 2px}
 .meta{font-size:12px;color:var(--sub)}
 .controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -275,6 +276,10 @@ function renderMore(){
 }
 document.getElementById('more').onclick=renderMore;
 ['q','fexp','frare','fkind','fsort','fscope','fstock','fpriced','ffav','fgroup','funit','fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax'].forEach(id=>{const el=document.getElementById(id); el.addEventListener('input',apply); el.addEventListener('change',apply);});
+(function(){ const hd=document.querySelector('header'); let lastY=window.scrollY||0;
+ window.addEventListener('scroll',()=>{ const y=window.scrollY||0;
+  if(y>200&&y>lastY+4)hd.classList.add('hide'); else if(y<lastY-4||y<=200)hd.classList.remove('hide');
+  lastY=y; },{passive:true}); })();
 try{const sc0=localStorage.getItem('loveca_scope'); if(sc0==='name'||sc0==='text')document.getElementById('fscope').value=sc0; else document.getElementById('fscope').value='text';}catch(e){document.getElementById('fscope').value='text';}
 document.getElementById('fscope').addEventListener('change',function(){try{localStorage.setItem('loveca_scope',this.value);}catch(e){}});
 function graphSVG(cn){
