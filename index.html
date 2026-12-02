@@ -494,8 +494,18 @@ function resetFilters(){
  ['fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax'].forEach(id=>document.getElementById(id).value='');
  colSel.clear(); fcolors.querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));
 }
+function resetForJump(){
+ document.getElementById('q').value='';
+ document.getElementById('fexp').value=''; document.getElementById('frare').value=''; document.getElementById('fkind').value='';
+ ['fgroup','funit'].forEach(id=>document.getElementById(id).value='');
+ ['fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax'].forEach(id=>document.getElementById(id).value='');
+ colSel.clear(); fcolors.querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));
+ document.getElementById('fscope').value='text'; try{localStorage.setItem('loveca_scope','text');}catch(e){}
+ document.getElementById('fadv').style.display='none'; document.getElementById('fadvbtn').textContent='詳細絞り込み ▼';
+}
 function jumpName(term,kind){
  closeDetail();
+ resetForJump();
  document.getElementById('fscope').value='name'; try{localStorage.setItem('loveca_scope','name');}catch(e){}
  document.getElementById('q').value=term;
  if(kind)document.getElementById('fkind').value=kind;
@@ -503,12 +513,13 @@ function jumpName(term,kind){
 }
 function jumpRef(term){
  closeDetail();
- document.getElementById('fscope').value='text'; try{localStorage.setItem('loveca_scope','text');}catch(e){}
+ resetForJump();
  document.getElementById('q').value=term;
  apply(); window.scrollTo(0,0);
 }
 function jumpCond(cond){
  closeDetail();
+ resetForJump();
  if(cond.g)document.getElementById('fgroup').value=cond.g;
  if(cond.u)document.getElementById('funit').value=cond.u;
  if(cond.kind)document.getElementById('fkind').value=cond.kind;
