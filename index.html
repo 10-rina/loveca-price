@@ -158,6 +158,11 @@ svg.graph{width:100%;height:120px;background:var(--card);border:1px solid var(--
 <div class="count" id="count"></div>
 <div class="grid" id="grid"></div>
 <button class="more" id="more" style="display:none">もっと見る</button>
+<button class="more" id="diagbtn" type="button">表示診断</button>
+<div id="diag" style="display:none;position:fixed;inset:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;z-index:99;overflow:auto;padding:12px">
+<button type="button" id="diagclose" style="float:right;padding:6px 14px">閉じる</button>
+<pre id="diagpre" style="font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-all"></pre>
+</div>
 <div class="note">価格はカードラボ・まんぞく屋・193・ホビーステーション・トレカフラワー・トレカプラザ55の販売価格を毎日自動取得したもの。在庫数は取得時点のもの（一部の店は在庫の有無のみ）。駿河屋・ゲーマーズ・楽天・Yahoo!・メルカリは各カードの詳細からリンクで確認できるよ。</div>
 </main>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -167,7 +172,7 @@ const CARDS=[{"card_number": "PL!-bp3-026-SECL", "card_name": "Oh,Love&Peace!", 
 const IMGBASE="https://llofficial-cardgame.com/wordpress/wp-content/images/cardlist/";
 function px(u,w){return "https://images.weserv.nl/?url="+encodeURIComponent(u.replace("https://",""))+"&w="+w+"&output=webp";}
 const byNo={}; CARDS.forEach(c=>byNo[c.card_number]=c);
-document.getElementById('meta').textContent="最終取得："+META.fetched_at.replace('T',' ')+" ／ 価格付き "+META.priced_cards+"種 ／ 全"+CARDS.length+"種 ／ build B6";
+document.getElementById('meta').textContent="最終取得："+META.fetched_at.replace('T',' ')+" ／ 価格付き "+META.priced_cards+"種 ／ 全"+CARDS.length+"種 ／ build B7";
 const exps=[...new Set(CARDS.map(c=>c.expansion_name))].sort();
 const fexp=document.getElementById('fexp'); fexp.innerHTML='<option value="">収録すべて</option>'+exps.map(e=>'<option>'+e+'</option>').join('');
 const rares=[...new Set(CARDS.map(c=>c.rare))].sort();
@@ -279,6 +284,19 @@ function renderMore(){
  document.getElementById('more').style.display=shown<filtered.length?'block':'none';
 }
 document.getElementById('more').onclick=renderMore;
+function diagText(tag){ const rows=['['+tag+'] innerW='+window.innerWidth+' dpr='+(window.devicePixelRatio||'?')+' tiles='+document.querySelectorAll('.tile').length];
+ document.querySelectorAll('.tile').forEach((t,i)=>{ if(i>=9)return; const wrap=t.querySelector('.imgwrap,.livewrap'); const im=t.querySelector('img'); if(!wrap||!im)return;
+  const wr=wrap.getBoundingClientRect(), ir=im.getBoundingClientRect();
+  const src=im.currentSrc||''; const kind=src.indexOf('w=640')>=0?'640':src.indexOf('w=320')>=0?'320':src.indexOf('llofficial')>=0?'orig':src?'other':'none';
+  rows.push((i+1)+' '+t.querySelector('.no').textContent+' wrap='+Math.round(wr.width)+'x'+Math.round(wr.height)+' img='+Math.round(ir.width)+'x'+Math.round(ir.height)+' nat='+im.naturalWidth+'x'+im.naturalHeight+' src='+kind+' done='+(im.complete?'1':'0')); });
+ return rows.join('\n'); }
+document.getElementById('diagbtn').onclick=()=>{ const d=document.getElementById('diag'); d.style.display='block';
+ let txt=diagText('測定');
+ void document.body.offsetHeight;
+ const txt2=diagText('再計算後');
+ if(txt2!==txt) txt+='\n\n'+txt2;
+ document.getElementById('diagpre').textContent=txt; };
+document.getElementById('diagclose').onclick=()=>{ document.getElementById('diag').style.display='none'; };
 ['q','fexp','frare','fkind','fsort','fscope','fstock','fpriced','ffav','fgroup','funit','fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax'].forEach(id=>{const el=document.getElementById(id); el.addEventListener('input',apply); el.addEventListener('change',apply);});
 (function(){ const hd=document.querySelector('header'); let lastY=window.scrollY||0;
  window.addEventListener('scroll',()=>{ const y=window.scrollY||0;
