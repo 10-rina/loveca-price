@@ -246,7 +246,9 @@ function apply(){
  if(window.scrollY>0)window.scrollTo(0,0);
 }
 const queue=[]; let active=0;
-function pump(){while(active<3&&queue.length){const im=queue.shift(); active++; const u=im.getAttribute('data-lsrc'); im.onload=()=>{active--;pump();}; im.onerror=()=>{const st=+(im.getAttribute('data-try')||0); im.setAttribute('data-try',st+1); if(st===0){setTimeout(()=>{im.src=u;},600);} else if(st===1){const u2=u.replace('w=320','w=640'); if(u2!==u){im.src=u2;} else {active--;pump();}} else {active--;pump();}}; im.src=u;}}
+function pump(){while(active<3&&queue.length){const im=queue.shift(); active++; const u=im.getAttribute('data-lsrc'); const pre=new Image();
+ const tryLoad=(url,step)=>{ pre.onload=()=>{im.src=url; active--; pump();}; pre.onerror=()=>{ if(step===0)setTimeout(()=>tryLoad(url,1),600); else if(step===1){const u2=u.replace('w=320','w=640'); if(u2!==u)tryLoad(u2,2); else {active--;pump();}} else {active--;pump();} }; pre.src=url; };
+ tryLoad(u,0);}}
 const __io=('IntersectionObserver' in window)?new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const im=en.target; __io.unobserve(im); queue.push(im); pump();}});},{rootMargin:'900px'}):null;
 window.__io=__io;
 function watch(im){if(__io)__io.observe(im); else {queue.push(im); pump();}}
