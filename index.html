@@ -166,7 +166,7 @@ svg.graph{width:100%;height:120px;background:var(--card);border:1px solid var(--
 <span class="rng">スコア <input type="number" id="fscoremin" min="0" placeholder="下限">〜<input type="number" id="fscoremax" min="0" placeholder="上限"></span>
 <span class="rng">ブレード数 <input type="number" id="fblademin" min="0" placeholder="下限">〜<input type="number" id="fblademax" min="0" placeholder="上限"></span>
 <span class="rng">価格 <input type="number" id="fpricemin" min="0" placeholder="下限">〜<input type="number" id="fpricemax" min="0" placeholder="上限">円</span>
-<div class="acc" id="acch"><button type="button" class="acc-h">所持/必要ハート <span class="bdg" id="bdgh">設定中</span><span class="acc-arw">▸</span></button><div class="acc-b"><div id="fhearts"></div><span class="rng" style="margin-top:8px">ハート数 <input type="number" id="fheartmin" min="0" placeholder="下限">〜<input type="number" id="fheartmax" min="0" placeholder="上限"></span></div></div>
+<div class="acc" id="acch"><button type="button" class="acc-h">所持/必要ハート <span class="bdg" id="bdgh">設定中</span><span class="acc-arw">▸</span></button><div class="acc-b"><span class="rng">ハート数 <input type="number" id="fheartmin" min="0" placeholder="下限">〜<input type="number" id="fheartmax" min="0" placeholder="上限"></span><div id="fhearts" style="margin-top:6px"></div></div></div>
 <span class="fgroup"><span class="flabel">ブレードハート</span><span class="chips" id="fbh"></span></span>
 <label class="chk"><input type="checkbox" id="fvanilla"> バニラ（テキストなし）</label>
 <button type="button" id="fclear" class="advbtn">条件クリア</button>
@@ -290,7 +290,7 @@ function apply(){
  queue.length=0; if(window.__io) __io.disconnect();
  document.getElementById('count').textContent=filtered.length+"件";
  renderMore();
- if(window.scrollY>0)window.scrollTo(0,0);
+ if(window.scrollY>0){const ae=document.activeElement; if(!(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')))window.scrollTo(0,0);}
 }
 const queue=[]; let active=0;
 function pump(){while(active<3&&queue.length){const im=queue.shift(); active++; const u=im.getAttribute('data-lsrc'); const pre=new Image();
@@ -328,7 +328,8 @@ function renderMore(){
 document.getElementById('more').onclick=renderMore;
 ['q','fexp','frare','fkind','fsort','fscope','fstock','fpriced','ffav','fgroup','funit','fcostmin','fcostmax','fscoremin','fscoremax','fheartmin','fheartmax','fpricemin','fpricemax','fvanilla','fblademin','fblademax'].forEach(id=>{const el=document.getElementById(id); el.addEventListener('input',apply); el.addEventListener('change',apply);});
 (function(){ const hd=document.querySelector('header'); let lastY=window.scrollY||0;
- window.addEventListener('scroll',()=>{ const y=window.scrollY||0;
+ window.addEventListener('scroll',()=>{ const y=window.scrollY||0; const ae=document.activeElement;
+  if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT')){hd.classList.remove('hide'); lastY=y; return;}
   if(y>200&&y>lastY+4)hd.classList.add('hide'); else if(y<lastY-4||y<=200)hd.classList.remove('hide');
   lastY=y; },{passive:true}); })();
 try{const sc0=localStorage.getItem('loveca_scope'); if(sc0==='name'||sc0==='text')document.getElementById('fscope').value=sc0; else document.getElementById('fscope').value='text';}catch(e){document.getElementById('fscope').value='text';}
