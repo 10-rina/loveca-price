@@ -24,8 +24,8 @@ main{padding:10px 12px 40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
 @media (max-width:640px){
 .grid{grid-template-columns:repeat(3,1fr);gap:8px}
-.tile{padding:6px;display:flex;flex-direction:column}
-.tile>div:last-child{flex:1;display:flex;flex-direction:column}
+.tile{padding:6px;display:grid;grid-template-rows:auto 1fr}
+.tile>div:last-child{display:flex;flex-direction:column}
 .tile .nm{font-size:11px}
 .tile .no{font-size:10px;margin-top:auto}
 .tile .pr{font-size:14px}
@@ -167,7 +167,7 @@ const CARDS=[{"card_number": "PL!-bp3-026-SECL", "card_name": "Oh,Love&Peace!", 
 const IMGBASE="https://llofficial-cardgame.com/wordpress/wp-content/images/cardlist/";
 function px(u,w){return "https://images.weserv.nl/?url="+encodeURIComponent(u.replace("https://",""))+"&w="+w+"&output=webp";}
 const byNo={}; CARDS.forEach(c=>byNo[c.card_number]=c);
-document.getElementById('meta').textContent="最終取得："+META.fetched_at.replace('T',' ')+" ／ 価格付き "+META.priced_cards+"種 ／ 全"+CARDS.length+"種 ／ build B5";
+document.getElementById('meta').textContent="最終取得："+META.fetched_at.replace('T',' ')+" ／ 価格付き "+META.priced_cards+"種 ／ 全"+CARDS.length+"種 ／ build B6";
 const exps=[...new Set(CARDS.map(c=>c.expansion_name))].sort();
 const fexp=document.getElementById('fexp'); fexp.innerHTML='<option value="">収録すべて</option>'+exps.map(e=>'<option>'+e+'</option>').join('');
 const rares=[...new Set(CARDS.map(c=>c.rare))].sort();
