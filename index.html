@@ -541,7 +541,7 @@ const HEART_EMOJI={'1':'🩷','2':'❤️','3':'💛','4':'💚','5':'💙','6':
 function heartFmt(s){return s.replace(/\[heart0([1-7])\]/g,(m,n)=>HEART_EMOJI[n]||m).replace(/\[heart0\]/g,'🤍');}
 function statsHtml(c){
  const ord=k=>{const i=HCOLS.indexOf(k); return i<0?9:i;};
- const rep=(e,v)=>v>6?e+'×'+v:e.repeat(v);
+ const rep=(e,v)=>v>=6?e+'×'+v:e.repeat(v);
  const hstr=h=>Object.entries(h||{}).filter(([,v])=>v>0).sort((a,b)=>ord(a[0])-ord(b[0])).map(([k,v])=>rep(COL_EMOJI[k]||k,v)).join(' ');
  const bits=[];
  if(c.card_kind==='メンバー'){
