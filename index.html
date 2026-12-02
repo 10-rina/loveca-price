@@ -164,9 +164,10 @@ svg.graph{width:100%;height:120px;background:var(--card);border:1px solid var(--
 <select id="funit"><option value="">ユニットすべて</option></select>
 <span class="rng">コスト <input type="number" id="fcostmin" min="0" placeholder="下限">〜<input type="number" id="fcostmax" min="0" placeholder="上限"></span>
 <span class="rng">スコア <input type="number" id="fscoremin" min="0" placeholder="下限">〜<input type="number" id="fscoremax" min="0" placeholder="上限"></span>
+<span class="rng">ブレード数 <input type="number" id="fblademin" min="0" placeholder="下限">〜<input type="number" id="fblademax" min="0" placeholder="上限"></span>
 <span class="rng">価格 <input type="number" id="fpricemin" min="0" placeholder="下限">〜<input type="number" id="fpricemax" min="0" placeholder="上限">円</span>
 <div class="acc" id="acch"><button type="button" class="acc-h">ハート <span class="bdg" id="bdgh">設定中</span><span class="acc-arw">▸</span></button><div class="acc-b"><div id="fhearts"></div><span class="rng" style="margin-top:8px">ハート数 <input type="number" id="fheartmin" min="0" placeholder="下限">〜<input type="number" id="fheartmax" min="0" placeholder="上限"></span></div></div>
-<div class="acc" id="accb"><button type="button" class="acc-h">ブレードハート <span class="bdg" id="bdgb">設定中</span><span class="acc-arw">▸</span></button><div class="acc-b"><div id="fbh"></div><span class="rng" style="margin-top:8px">ブレード数 <input type="number" id="fblademin" min="0" placeholder="下限">〜<input type="number" id="fblademax" min="0" placeholder="上限"></span></div></div>
+<span class="fgroup"><span class="flabel">ブレードハート</span><span class="chips" id="fbh"></span></span>
 <label class="chk"><input type="checkbox" id="fvanilla"> バニラ（テキストなし）</label>
 <button type="button" id="fclear" class="advbtn">条件クリア</button>
 </div>
@@ -203,8 +204,7 @@ fhearts.innerHTML=HCOLS.map(col=>hrowHtml(col,[1,2,3,4,5],COL_EMOJI[col]+col,'h'
 const bhCnt={}; HCOLS.concat(['ALL']).forEach(col=>bhCnt[col]=0);
 const bhSel=new Set();
 const fbh=document.getElementById('fbh');
-function browHtml(col){const nums=col==='ALL'?[1,2]:[1,2]; return '<div class="hrow"><span class="flabel">'+(col==='ALL'?'💖ALL':COL_EMOJI[col]+col)+'</span>'+nums.map(n=>'<button type="button" class="chip cnt" data-scope="b" data-col="'+col+'" data-n="'+n+'">'+(col!=='ALL'&&n===2?'2+':n)+'</button>').join('')+'</div>';}
-fbh.innerHTML=HCOLS.map(browHtml).join('')+browHtml('ALL')+'<div class="hrow"><span class="flabel">特殊</span><button type="button" class="chip" data-scope="bf" data-col="draw">ドロー</button><button type="button" class="chip" data-scope="bf" data-col="score">スコア</button></div>';
+fbh.innerHTML=HCOLS.concat(['ALL']).map(col=>'<button type="button" class="chip" data-scope="b" data-col="'+col+'" data-n="1">'+(col==='ALL'?'💖ALL':COL_EMOJI[col]+col)+'</button>').join('')+'<button type="button" class="chip" data-scope="bf" data-col="draw">ドロー</button><button type="button" class="chip" data-scope="bf" data-col="score">スコア</button>';
 function paintSel(){
  fhearts.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',heartSel[b.getAttribute('data-col')]===Number(b.getAttribute('data-n'))));
  fbh.querySelectorAll('.chip').forEach(b=>{const sc=b.getAttribute('data-scope'),col=b.getAttribute('data-col'); b.classList.toggle('on',sc==='bf'?bhSel.has(col):bhCnt[col]===Number(b.getAttribute('data-n')));});
@@ -226,7 +226,6 @@ function num(id){const v=document.getElementById(id).value; return v===''?null:N
 function heartTotal(c){let s=0; if(c.hearts)for(const k in c.hearts)s+=c.hearts[k]; if(c.req)for(const k in c.req)s+=c.req[k]; if(c.reqAny)s+=c.reqAny; return (c.hearts||c.req)?s:null;}
 function updBadges(hmin,hmax,bmin,bmax){
  document.getElementById('bdgh').classList.toggle('show',HCOLS.some(col=>heartSel[col]>0)||heartSel['フリー']>0||hmin!=null||hmax!=null);
- document.getElementById('bdgb').classList.toggle('show',HCOLS.concat(['ALL']).some(col=>bhCnt[col]>0)||bhSel.size>0||bmin!=null||bmax!=null);
 }
 function isVanilla(c){const t=(c.text||'').trim(); return c.card_kind!=='エネルギー'&&(t===''||t==='-');}
 let FAVS=new Set(); try{FAVS=new Set(JSON.parse(localStorage.getItem('loveca_favs')||'[]'));}catch(e){}
