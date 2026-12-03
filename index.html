@@ -500,7 +500,7 @@ function openDetail(cn){
  const sibs=CARDS.filter(x=>x.card_number!==cn&&x.card_number.replace(/-[^-]+$/,'')===base);
  window.__sibs=sibs.map(x=>x.card_number);
  const rareBtn=sibs.length?'<button class="rarebtn" onclick="openRare()">別レアリティ（'+sibs.length+'）</button>':'';
- s.innerHTML='<button class="xbtn" onclick="closeDetail()" aria-label="閉じる">✕</button><div class="imgwrap'+(c.card_kind==='ライブ'?' live':'')+'"><img class="big" id="bigimg" alt="">'+rareBtn+'</div><h2>'+esc(c.card_name)+'</h2><div class="sub">'+esc(cn)+' ／ '+esc(c.rare)+' ／ '+esc(c.card_kind)+' ／ '+esc(c.expansion_name)+'</div>'+
+ s.innerHTML='<button class="xbtn" onclick="closeDetail()" aria-label="閉じる">✕</button><div class="imgwrap'+(c.card_kind==='ライブ'?' live':'')+'"><img class="big" id="bigimg" alt="">'+rareBtn+'</div><h2>'+esc(c.card_name)+'</h2><div class="sub">'+esc(cn)+' ／ '+esc(c.rare)+' ／ '+esc(c.card_kind)+' ／ <a class="lk" data-e="'+encodeURIComponent(c.expansion_name)+'" onclick="jumpExp(decodeURIComponent(this.dataset.e))">'+esc(c.expansion_name)+'</a></div>'+
  '<button class="favtoggle'+(FAVS.has(cn)?' on':'')+'" id="favtoggle" data-cn="'+esc(cn)+'" onclick="toggleFav(\''+cn.replace(/'/g,"\\'")+'\')">'+(FAVS.has(cn)?'★ お気に入り済み':'☆ お気に入りに追加')+'</button>'+
  statHtml+
  '<div class="sec">販売価格（ショップ別）</div>'+sumHtml+'<table><tr><th>ショップ</th><th>価格</th><th>在庫</th><th></th></tr>'+rows+'</table>'+
@@ -662,6 +662,7 @@ function jumpName(term,kind){
  if(kind)document.getElementById('fkind').value=kind;
  apply(); window.scrollTo(0,0);
 }
+function jumpExp(e){ closeDetail(); resetForJump(); document.getElementById('fexp').value=e; apply(); window.scrollTo(0,0); }
 function jumpRef(term){
  closeDetail();
  resetForJump();
