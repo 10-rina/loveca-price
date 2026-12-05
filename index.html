@@ -130,6 +130,7 @@ tr.cheap td.pr{color:var(--acc)}
 .badge{display:inline-block;background:var(--acc);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 svg.graph{height:auto}
 svg.graph{width:100%;height:120px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.gread{font-size:13px;font-weight:700;margin-top:4px;min-height:18px}
 .note{font-size:11px;color:var(--sub);margin-top:14px;line-height:1.6}
 .bchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
 .bchip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -394,10 +395,19 @@ function graphSVG(cn){
  const last=h[h.length-1];
  const head='<text x="'+PL+'" y="16" font-size="12" fill="#d6336c">● 最安値</text>'+(runs.length?'<text x="'+(PL+70)+'" y="16" font-size="12" fill="#d97706">● 平均価格</text>':'')+
  '<text x="'+(W-PR)+'" y="16" font-size="13" font-weight="700" fill="#d6336c" text-anchor="end">最新 '+last.price.toLocaleString()+'円</text>';
- return '<svg class="graph" viewBox="0 0 '+W+' '+H+'">'+g+dash+'<polygon fill="#d6336c" opacity="0.10" points="'+area+'"/><polyline fill="none" stroke="#d6336c" stroke-width="2.5" points="'+pts+'"/>'+avgSvg+dots+
- '<circle cx="'+X(h.length-1).toFixed(1)+'" cy="'+Y(last.price).toFixed(1)+'" r="5" fill="#d6336c" stroke="#fff" stroke-width="2"/>'+head+'</svg>'+
+ const mdFull=d=>{const p=d.split('-'); return (+p[1])+'/'+(+p[2]);};
+ let hits='';
+ h.forEach((x,i)=>{ const base=' data-d="'+mdFull(x.date)+'" data-p="'+x.price+'" data-a="'+(x.avg!=null?x.avg:'')+'"';
+  hits+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x.price).toFixed(1)+'" r="14" fill="#000" fill-opacity="0" style="cursor:pointer" data-x="'+X(i).toFixed(1)+'" data-y="'+Y(x.price).toFixed(1)+'" data-c="#d6336c"'+base+' onclick="gTap(this)"/>';
+  if(x.avg!=null) hits+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x.avg).toFixed(1)+'" r="14" fill="#000" fill-opacity="0" style="cursor:pointer" data-x="'+X(i).toFixed(1)+'" data-y="'+Y(x.avg).toFixed(1)+'" data-c="#f59e0b"'+base+' onclick="gTap(this)"/>'; });
+ const hl='<circle id="ghl" cx="'+X(h.length-1).toFixed(1)+'" cy="'+Y(last.price).toFixed(1)+'" r="7.5" fill="none" stroke="#d6336c" stroke-width="2.5"/>';
+ const read=mdFull(last.date)+' 最安値 '+last.price.toLocaleString()+'円'+(last.avg!=null?' ／ 平均 '+last.avg.toLocaleString()+'円':'')+'（最新）';
+ return '<svg class="graph" viewBox="0 0 '+W+' '+H+'">'+g+dash+'<polygon fill="#d6336c" opacity="0.10" points="'+area+'"/><polyline fill="none" stroke="#d6336c" stroke-width="2.5" points="'+pts+'"/>'+avgSvg+dots+hl+hits+head+'</svg>'+
+ '<div class="gread" id="gread">'+read+'</div>'+
  (ca!=null?'<div class="st">点線は今日の平均価格 '+ca.toLocaleString()+'円（在庫ありの平均）</div>':'');
 }
+function gTap(el){ const r=document.getElementById('gread'); if(r){ let t=el.getAttribute('data-d')+' 最安値 '+Number(el.getAttribute('data-p')).toLocaleString()+'円'; const a=el.getAttribute('data-a'); if(a)t+=' ／ 平均 '+Number(a).toLocaleString()+'円'; r.textContent=t; }
+ const hl=document.getElementById('ghl'); if(hl){ hl.setAttribute('cx',el.getAttribute('data-x')); hl.setAttribute('cy',el.getAttribute('data-y')); hl.setAttribute('stroke',el.getAttribute('data-c')); } }
 const SHIPFEE={'カードラボ':[290,'ネコポス',0],'まんぞく屋':[245,'ネコポス',0],'193':[250,'ネコポス',4000],'ホビーステーション':[220,'ネコポス',0],'トレカフラワー':[250,'クリックポスト',0],'トレカプラザ55':[220,'ゆうパケット',10000]};
 const SHOPS6=Object.keys(SHIPFEE);
 let bulkSel=null, bulkAuto=false;
