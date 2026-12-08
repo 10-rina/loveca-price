@@ -161,7 +161,7 @@ svg.graph{width:100%;height:120px;background:var(--card);border:1px solid var(--
 <select id="fexp"></select>
 <select id="frare"></select>
 <select id="fkind"><option value="">種別すべて</option><option>メンバー</option><option>ライブ</option><option>エネルギー</option></select>
-<select id="fsort"><option value="cheap">価格が安い順</option><option value="exp">価格が高い順</option><option value="csdesc">コスト/スコアが高い順</option><option value="csasc">コスト/スコアが低い順</option><option value="name">名前順</option><option value="no">型番順</option></select>
+<select id="fsort"><option value="mover">変動率順</option><option value="cheap" selected>価格が安い順</option><option value="exp">価格が高い順</option><option value="csdesc">コスト/スコアが高い順</option><option value="csasc">コスト/スコアが低い順</option><option value="name">名前順</option><option value="no">型番順</option></select>
 <label class="chk"><input type="checkbox" id="ffav"> お気に入りのみ</label>
 <label class="chk"><input type="checkbox" id="fpriced" checked> 価格ありのみ</label>
 <label class="chk"><input type="checkbox" id="fstock"> 在庫ありのみ</label>
@@ -299,42 +299,48 @@ function paintMovers(){
 }
 function applyMovers(){
  FAV_KEEP.clear();
+ CTL=readControls();
  for(const k in MOVERMAP)delete MOVERMAP[k];
  const rows=[];
- CARDS.forEach(c=>{ const inf=moverInfo(c.card_number,moverDays); if(!inf)return; if(inf.lastPrice<100)return; if(moverDir==='up'&&inf.dv<0)return; if(moverDir==='down'&&inf.dv>0)return; MOVERMAP[c.card_number]=inf; rows.push(c); });
- rows.sort((a,b)=>{ const x=MOVERMAP[a.card_number], y=MOVERMAP[b.card_number]; const d=moverDir==='up'?(y.pct-x.pct):(x.pct-y.pct); return d||(Math.abs(y.dv)-Math.abs(x.dv))||a.card_number.localeCompare(b.card_number); });
+ CARDS.forEach(c=>{ const inf=moverInfo(c.card_number,moverDays); if(!inf)return; if(inf.lastPrice<100)return; if(moverDir==='up'&&inf.dv<0)return; if(moverDir==='down'&&inf.dv>0)return; if(!passFilters(c))return; MOVERMAP[c.card_number]=inf; rows.push(c); });
+ if(CTL.so==='mover'){ rows.sort((a,b)=>{ const x=MOVERMAP[a.card_number], y=MOVERMAP[b.card_number]; const d=moverDir==='up'?(y.pct-x.pct):(x.pct-y.pct); return d||(Math.abs(y.dv)-Math.abs(x.dv))||a.card_number.localeCompare(b.card_number); }); }
+ else sortRows(rows);
  filtered=rows; shown=0; document.getElementById('grid').innerHTML='';
  queue.length=0; if(window.__io) __io.disconnect();
  const perLab=moverDays===1?'前日比':moverDays+'日前比';
- let note='対象は最新最安100円以上のカード。比較日は欠測があるため、各カードでその期間より前の直近の日を使っているよ（各タイルに「○/○比」で表示）。並びは変動率順。';
+ let note='対象は最新最安100円以上のカード。比較日は欠測があるため、各カードでその期間より前の直近の日を使っているよ（各タイルに「○/○比」で表示）。検索・絞り込み・並び替えもそのまま併用できるよ。';
  if(moverDays===7)note+=' 履歴はまだ約1週間分しかないため、7日前比はほぼ最古の記録（12/1ごろ）との比較になるよ。';
  document.getElementById('moversnote').textContent=note;
- document.getElementById('count').textContent=(moverDir==='up'?'値上がり':'値下がり')+'・'+perLab+' '+filtered.length+'件（変動率順）';
+ const soSel=document.getElementById('fsort');
+ const soLab=CTL.so==='mover'?'変動率順':soSel.options[soSel.selectedIndex].textContent;
+ document.getElementById('count').textContent=(moverDir==='up'?'値上がり':'値下がり')+'・'+perLab+' '+filtered.length+'件（'+soLab+'）';
  renderMore();
 }
-document.getElementById('fmovers').onclick=()=>{ if(viewMode==='movers')return; viewMode='movers'; document.getElementById('moversbar').style.display='flex'; document.getElementById('moversnote').style.display='block'; paintMovers(); apply(); window.scrollTo(0,0); };
-document.getElementById('mback').onclick=()=>{ viewMode='list'; document.getElementById('moversbar').style.display='none'; document.getElementById('moversnote').style.display='none'; apply(); window.scrollTo(0,0); };
+let savedSort=null;
+document.getElementById('fmovers').onclick=()=>{ if(viewMode==='movers')return; viewMode='movers'; savedSort=document.getElementById('fsort').value; document.getElementById('fsort').value='mover'; document.getElementById('moversbar').style.display='flex'; document.getElementById('moversnote').style.display='block'; paintMovers(); apply(); window.scrollTo(0,0); };
+document.getElementById('mback').onclick=()=>{ viewMode='list'; if(savedSort!=null){document.getElementById('fsort').value=savedSort; savedSort=null;} document.getElementById('moversbar').style.display='none'; document.getElementById('moversnote').style.display='none'; apply(); window.scrollTo(0,0); };
 document.getElementById('moversbar').addEventListener('click',e=>{ const b=e.target.closest('.bchip'); if(!b)return; if(b.hasAttribute('data-mdir'))moverDir=b.getAttribute('data-mdir'); else if(b.hasAttribute('data-mdays'))moverDays=Number(b.getAttribute('data-mdays')); else return; paintMovers(); apply(); });
 function toggleShopLinks(b){const d=document.getElementById('shop6'); const open=d.style.display!=='none'; d.style.display=open?'none':'flex'; b.textContent=open?'取扱ショップで直接調べる ▼':'取扱ショップで直接調べる ▲';}
-function apply(){
- if(viewMode==='movers'){applyMovers(); return;}
- FAV_KEEP.clear(); // any criteria change ends the favorites-view stickiness
- const q=document.getElementById('q').value.trim().toLowerCase();
- const e=fexp.value, r=frare.value, k=document.getElementById('fkind').value;
- const so=document.getElementById('fsort').value, st=document.getElementById('fstock').checked, pr=document.getElementById('fpriced').checked;
- const fv=document.getElementById('ffav').checked;
- const gv=document.getElementById('fgroup').value, uv=funit.value;
- const vn=document.getElementById('fvanilla').checked;
+let CTL=null;
+function readControls(){
  const cmin=num('fcostmin'),cmax=num('fcostmax'),smin=num('fscoremin'),smax=num('fscoremax'),hmin=num('fheartmin'),hmax=num('fheartmax'),pmin=num('fpricemin'),pmax=num('fpricemax'),bmin=num('fblademin'),bmax=num('fblademax');
  updBadges(hmin,hmax,bmin,bmax);
- filtered=CARDS.filter(c=>{
+ return {q:document.getElementById('q').value.trim().toLowerCase(), e:fexp.value, r:frare.value, k:document.getElementById('fkind').value,
+  so:document.getElementById('fsort').value, st:document.getElementById('fstock').checked, pr:document.getElementById('fpriced').checked,
+  fv:document.getElementById('ffav').checked, gv:document.getElementById('fgroup').value, uv:funit.value,
+  vn:document.getElementById('fvanilla').checked, scope:document.getElementById('fscope').value,
+  cmin:cmin,cmax:cmax,smin:smin,smax:smax,hmin:hmin,hmax:hmax,pmin:pmin,pmax:pmax,bmin:bmin,bmax:bmax};
+}
+function passFilters(c){
+ const q=CTL.q, e=CTL.e, r=CTL.r, k=CTL.k, fv=CTL.fv, st=CTL.st, pr=CTL.pr, gv=CTL.gv, uv=CTL.uv, vn=CTL.vn;
+ const cmin=CTL.cmin,cmax=CTL.cmax,smin=CTL.smin,smax=CTL.smax,hmin=CTL.hmin,hmax=CTL.hmax,pmin=CTL.pmin,pmax=CTL.pmax,bmin=CTL.bmin,bmax=CTL.bmax;
    if(e&&c.expansion_name!==e)return false;
    if(r&&c.rare!==r)return false;
    if(k&&c.card_kind!==k)return false;
    if(fv&&!FAVS.has(c.card_number)&&!FAV_KEEP.has(c.card_number))return false;
    if(pr){const l=PRICES[c.card_number]; if(!l||!l.some(x=>x.price>0))return false;}
    if(st){const l=PRICES[c.card_number]; if(!l||!l.some(x=>x.stock==null||x.stock>0))return false;}
-   if(q&&!(c.card_name.toLowerCase().includes(q)||c.card_number.toLowerCase().includes(q)||(document.getElementById('fscope').value==='text'&&(c.text||'').toLowerCase().includes(q))))return false;
+   if(q&&!(c.card_name.toLowerCase().includes(q)||c.card_number.toLowerCase().includes(q)||(CTL.scope==='text'&&(c.text||'').toLowerCase().includes(q))))return false;
    if(gv){if(!c.g)return false; const gs=c.g.split('/'); if(gv==='__other'){if(gs.some(x=>["μ's",'Aqours','虹ヶ咲','Liella!','蓮ノ空'].includes(x)))return false;} else if(!gs.includes(gv))return false;}
    if(uv&&c.u!==uv)return false;
    if(vn&&!isVanilla(c))return false;
@@ -351,14 +357,24 @@ function apply(){
    if(bhSel.size){for(const col of bhSel){if(!hasBh(c,col))return false;}}
    if(bhNone){if(c.card_kind==='エネルギー')return false; if(c.bh&&Object.values(c.bh).some(v=>v>0))return false;}
    if(bhHas&&!(c.bh&&Object.values(c.bh).some(v=>v>0)))return false;
-   return true;});
+   return true;
+}
+function sortRows(rows){
+ const so=CTL.so;
  const cp=c=>{const x=cheapest(c.card_number); return x?x.price:1e12;};
  const hp=c=>cheapest(c.card_number)?0:1; // no-price cards always sort last, both directions
- if(so==='cheap')filtered.sort((a,b)=>(hp(a)-hp(b))||(cp(a)-cp(b)));
- else if(so==='exp')filtered.sort((a,b)=>(hp(a)-hp(b))||(cp(b)-cp(a)));
- else if(so==='csdesc'||so==='csasc'){const dir=so==='csdesc'?-1:1; const rank=c=>c.card_kind==='メンバー'?0:c.card_kind==='ライブ'?1:2; const val=c=>c.card_kind==='メンバー'?(c.cost==null?null:c.cost):c.card_kind==='ライブ'?(c.score==null?null:c.score):null; filtered.sort((a,b)=>(rank(a)-rank(b))||((val(a)==null?1:0)-(val(b)==null?1:0))||(val(a)!=null&&val(b)!=null?dir*(val(a)-val(b)):0)||a.card_number.localeCompare(b.card_number));}
- else if(so==='name')filtered.sort((a,b)=>a.card_name.localeCompare(b.card_name,'ja'));
- else filtered.sort((a,b)=>a.card_number.localeCompare(b.card_number));
+ if(so==='cheap')rows.sort((a,b)=>(hp(a)-hp(b))||(cp(a)-cp(b)));
+ else if(so==='exp')rows.sort((a,b)=>(hp(a)-hp(b))||(cp(b)-cp(a)));
+ else if(so==='csdesc'||so==='csasc'){const dir=so==='csdesc'?-1:1; const rank=c=>c.card_kind==='メンバー'?0:c.card_kind==='ライブ'?1:2; const val=c=>c.card_kind==='メンバー'?(c.cost==null?null:c.cost):c.card_kind==='ライブ'?(c.score==null?null:c.score):null; rows.sort((a,b)=>(rank(a)-rank(b))||((val(a)==null?1:0)-(val(b)==null?1:0))||(val(a)!=null&&val(b)!=null?dir*(val(a)-val(b)):0)||a.card_number.localeCompare(b.card_number));}
+ else if(so==='name')rows.sort((a,b)=>a.card_name.localeCompare(b.card_name,'ja'));
+ else rows.sort((a,b)=>a.card_number.localeCompare(b.card_number));
+}
+function apply(){
+ if(viewMode==='movers'){applyMovers(); return;}
+ FAV_KEEP.clear(); // any criteria change ends the favorites-view stickiness
+ CTL=readControls();
+ filtered=CARDS.filter(passFilters);
+ sortRows(filtered);
  shown=0; document.getElementById('grid').innerHTML='';
  queue.length=0; if(window.__io) __io.disconnect();
  document.getElementById('count').textContent=filtered.length+"件";
