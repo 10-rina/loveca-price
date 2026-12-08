@@ -52,6 +52,8 @@ main{padding:10px 12px 40px}
 .tile.sold .nm{color:var(--sub)}
 .rare{display:inline-block;font-size:10px;border:1px solid var(--acc);color:var(--acc);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
 .diff-up{color:var(--up);font-size:11px}.diff-down{color:var(--down);font-size:11px}
+.mvline{font-size:11px;font-weight:700;margin-top:2px;line-height:1.4}
+.mvline .mvprev{color:var(--sub);font-weight:400}
 .stk{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;margin-right:4px;vertical-align:1px;color:#fff}
 .stk.re{background:#e5484d}.stk.new{background:#f76b15}
 .dstat{margin:8px 0 0;display:flex;gap:8px;align-items:center}
@@ -165,7 +167,14 @@ svg.graph{width:100%;height:120px;background:var(--card);border:1px solid var(--
 <label class="chk"><input type="checkbox" id="fstock"> 在庫ありのみ</label>
 <button type="button" id="fadvbtn" class="advbtn">詳細絞り込み ▼</button>
 <button type="button" id="fbulk" class="advbtn">お気に入り一括購入</button>
+<button type="button" id="fmovers" class="advbtn">値動きを見る</button>
 </div>
+<div class="controls" id="moversbar" style="display:none">
+<button type="button" id="mback" class="advbtn">← 通常一覧に戻る</button>
+<span class="fgroup"><span class="flabel">向き</span><span class="chips"><button type="button" class="bchip" data-mdir="up">値上がり</button><button type="button" class="bchip on" data-mdir="down">値下がり</button></span></span>
+<span class="fgroup"><span class="flabel">期間</span><span class="chips"><button type="button" class="bchip on" data-mdays="1">前日比</button><button type="button" class="bchip" data-mdays="3">3日前比</button><button type="button" class="bchip" data-mdays="7">7日前比</button></span></span>
+</div>
+<div class="note" id="moversnote" style="display:none;margin:6px 0 0"></div>
 <div class="controls adv" id="fadv" style="display:none">
 <select id="fgroup"><option value="">グループすべて</option><option>μ's</option><option>Aqours</option><option>虹ヶ咲</option><option>Liella!</option><option>蓮ノ空</option><option value="__other">その他</option></select>
 <select id="funit"><option value="">ユニットすべて</option></select>
@@ -272,8 +281,43 @@ function dataDay(){return (META.fetched_at||'').slice(0,10);}
 function dayGap(a,b){return Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/86400000);}
 function stockState(cn){const h=HIST[cn]; if(!h||!h.length)return null; const last=h[h.length-1]; if(last.date!==dataDay())return null; if(h.length===1)return 'new'; return dayGap(last.date,h[h.length-2].date)>=2?'re':null;}
 function priceChg(cn){const h=HIST[cn]; if(!h||h.length<2)return null; const last=h[h.length-1], prev=h[h.length-2]; if(last.date!==dataDay())return null; return {dv:last.price-prev.price, pct:prev.price?Math.round((last.price-prev.price)/prev.price*100):0, gap:dayGap(last.date,prev.date)};}
+let viewMode='list', moverDir='down', moverDays=1; const MOVERMAP={};
+function moverInfo(cn,days){
+ const h=HIST[cn]; if(!h||h.length<2)return null;
+ const last=h[h.length-1];
+ const t=new Date(last.date+'T00:00:00'); t.setDate(t.getDate()-days);
+ const tstr=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+ let prev=null; for(let i=h.length-2;i>=0;i--){ if(h[i].date<=tstr){prev=h[i]; break;} }
+ if(!prev||!prev.price)return null;
+ const dv=last.price-prev.price; if(dv===0)return null;
+ return {dv:dv, pct:(last.price-prev.price)/prev.price*100, prevPrice:prev.price, prevDate:prev.date, lastPrice:last.price};
+}
+function mdShort(d){const p=d.split('-'); return (+p[1])+'/'+(+p[2]);}
+function paintMovers(){
+ document.querySelectorAll('[data-mdir]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-mdir')===moverDir));
+ document.querySelectorAll('[data-mdays]').forEach(b=>b.classList.toggle('on',Number(b.getAttribute('data-mdays'))===moverDays));
+}
+function applyMovers(){
+ FAV_KEEP.clear();
+ for(const k in MOVERMAP)delete MOVERMAP[k];
+ const rows=[];
+ CARDS.forEach(c=>{ const inf=moverInfo(c.card_number,moverDays); if(!inf)return; if(inf.lastPrice<100)return; if(moverDir==='up'&&inf.dv<0)return; if(moverDir==='down'&&inf.dv>0)return; MOVERMAP[c.card_number]=inf; rows.push(c); });
+ rows.sort((a,b)=>{ const x=MOVERMAP[a.card_number], y=MOVERMAP[b.card_number]; const d=moverDir==='up'?(y.pct-x.pct):(x.pct-y.pct); return d||(Math.abs(y.dv)-Math.abs(x.dv))||a.card_number.localeCompare(b.card_number); });
+ filtered=rows; shown=0; document.getElementById('grid').innerHTML='';
+ queue.length=0; if(window.__io) __io.disconnect();
+ const perLab=moverDays===1?'前日比':moverDays+'日前比';
+ let note='対象は最新最安100円以上のカード。比較日は欠測があるため、各カードでその期間より前の直近の日を使っているよ（各タイルに「○/○比」で表示）。並びは変動率順。';
+ if(moverDays===7)note+=' 履歴はまだ約1週間分しかないため、7日前比はほぼ最古の記録（12/1ごろ）との比較になるよ。';
+ document.getElementById('moversnote').textContent=note;
+ document.getElementById('count').textContent=(moverDir==='up'?'値上がり':'値下がり')+'・'+perLab+' '+filtered.length+'件（変動率順）';
+ renderMore();
+}
+document.getElementById('fmovers').onclick=()=>{ if(viewMode==='movers')return; viewMode='movers'; document.getElementById('moversbar').style.display='flex'; document.getElementById('moversnote').style.display='block'; paintMovers(); apply(); window.scrollTo(0,0); };
+document.getElementById('mback').onclick=()=>{ viewMode='list'; document.getElementById('moversbar').style.display='none'; document.getElementById('moversnote').style.display='none'; apply(); window.scrollTo(0,0); };
+document.getElementById('moversbar').addEventListener('click',e=>{ const b=e.target.closest('.bchip'); if(!b)return; if(b.hasAttribute('data-mdir'))moverDir=b.getAttribute('data-mdir'); else if(b.hasAttribute('data-mdays'))moverDays=Number(b.getAttribute('data-mdays')); else return; paintMovers(); apply(); });
 function toggleShopLinks(b){const d=document.getElementById('shop6'); const open=d.style.display!=='none'; d.style.display=open?'none':'flex'; b.textContent=open?'取扱ショップで直接調べる ▼':'取扱ショップで直接調べる ▲';}
 function apply(){
+ if(viewMode==='movers'){applyMovers(); return;}
  FAV_KEEP.clear(); // any criteria change ends the favorites-view stickiness
  const q=document.getElementById('q').value.trim().toLowerCase();
  const e=fexp.value, r=frare.value, k=document.getElementById('fkind').value;
@@ -334,6 +378,7 @@ function renderMore(){
  part.forEach(c=>{
    const d=document.createElement('div'); d.className='tile'; d.onclick=()=>openDetail(c.card_number);
    const ch=cheapest(c.card_number);
+   const mi=viewMode==='movers'?MOVERMAP[c.card_number]:null;
    let ph='';
    if(ch&&ch.stock===0){
      d.classList.add('sold');
@@ -344,6 +389,7 @@ function renderMore(){
      let bd=''; const ss=stockState(c.card_number); if(ss)bd='<span class="stk '+(ss==='re'?'re':'new')+'">'+(ss==='re'?'再入荷':'入荷')+'</span>';
      ph='<div class="pr">'+bd+ch.price.toLocaleString()+'円'+diff+'</div><div class="st">'+esc(shortShop(ch.shop))+(ch.condition==='特価'?'・特価':'')+'／'+(ch.stock==null?'在庫あり':'在庫'+ch.stock+'枚')+'</div>';
    } else { d.classList.add('sold'); ph='<div class="st">価格なし</div>'; }
+   if(mi)ph+='<div class="mvline '+(mi.dv>0?'diff-up':'diff-down')+'">'+(mi.dv>0?'↑ +':'↓ -')+Math.abs(mi.dv).toLocaleString()+'円（'+(mi.dv>0?'+':'-')+Math.abs(mi.pct).toFixed(1)+'%）<span class="mvprev">／ '+mdShort(mi.prevDate)+'比 '+mi.prevPrice.toLocaleString()+'円</span></div>';
    const orig=IMGBASE+c.picture; const iu=px(orig,320);
    const imgTag='<img data-lsrc="'+iu+'" data-orig="'+orig+'" alt=""'+(c.card_kind==='ライブ'?' width="320" height="229"':' width="320" height="447"')+'>';
    d.innerHTML=c.card_kind==='ライブ'?'<div class="livewrap">'+imgTag+'</div>':'<div class="imgwrap">'+imgTag+'</div>';
