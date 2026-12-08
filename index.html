@@ -302,13 +302,13 @@ function applyMovers(){
  CTL=readControls();
  for(const k in MOVERMAP)delete MOVERMAP[k];
  const rows=[];
- CARDS.forEach(c=>{ const inf=moverInfo(c.card_number,moverDays); if(!inf)return; if(inf.lastPrice<50)return; if(moverDir==='up'&&inf.dv<0)return; if(moverDir==='down'&&inf.dv>0)return; if(!passFilters(c))return; MOVERMAP[c.card_number]=inf; rows.push(c); });
+ CARDS.forEach(c=>{ const inf=moverInfo(c.card_number,moverDays); if(!inf)return; if(moverDir==='up'&&inf.dv<0)return; if(moverDir==='down'&&inf.dv>0)return; if(!passFilters(c))return; MOVERMAP[c.card_number]=inf; rows.push(c); });
  if(CTL.so==='mover'){ rows.sort((a,b)=>{ const x=MOVERMAP[a.card_number], y=MOVERMAP[b.card_number]; const d=moverDir==='up'?(y.pct-x.pct):(x.pct-y.pct); return d||(Math.abs(y.dv)-Math.abs(x.dv))||a.card_number.localeCompare(b.card_number); }); }
  else sortRows(rows);
  filtered=rows; shown=0; document.getElementById('grid').innerHTML='';
  queue.length=0; if(window.__io) __io.disconnect();
  const perLab=moverDays===1?'前日比':moverDays+'日前比';
- let note='対象は最新最安50円以上のカード。比較日は欠測があるため、各カードでその期間より前の直近の日を使っているよ（各タイルに「○/○比」で表示）。検索・絞り込み・並び替えもそのまま併用できるよ。';
+ let note='価格が変動した全カードが対象。比較日は欠測があるため、各カードでその期間より前の直近の日を使っているよ（各タイルに「○/○比」で表示）。検索・絞り込み・並び替えもそのまま併用できるよ。';
  if(moverDays===7)note+=' 履歴はまだ約1週間分しかないため、7日前比はほぼ最古の記録（12/1ごろ）との比較になるよ。';
  document.getElementById('moversnote').textContent=note;
  const soSel=document.getElementById('fsort');
